@@ -1,11 +1,13 @@
 import mongoose from "mongoose";
-
-const SUBDOMAIN_PATTERN = /^[a-z0-9][a-z0-9-]{1,28}[a-z0-9]$/; // subdomain name could be 3 to 30 characters
-const RESERVED_SUBDOMAINS = ["www", "api", "admin", "app", "master", "static"]; //cannot store company with these names, because they are reserved for the platform itself
+import {
+  SUBDOMAIN_PATTERN, RESERVED_SUBDOMAINS, COMPANY_NAME, COMPANY_SIZES,
+  PLANS, TENANT_STATUSES, dbNameFor,
+} from "../../config/tenantRules.js";
 
 const tenantSchema = new mongoose.Schema(
   {
-    name: { type: String, required: true, trim: true, minlength: 2, maxlength: 80 },
+    // identity and routing
+    name: { type: String, required: true, trim: true, minlength: COMPANY_NAME.min, maxlength: COMPANY_NAME.max },
     subdomain: {
       type: String,
       required: true,
@@ -18,11 +20,11 @@ const tenantSchema = new mongoose.Schema(
         message: "This subdomain is reserved",
       },
     },
-    dbName: { type: String, required: true, unique: true },  // it will set bythe server automatically, based on the subdomain
+    dbName: { type: String, required: true, unique: true }, // always set by the server
 
     // platform
-    status: { type: String, enum: ["active", "suspended"], default: "active" },
-    plan: { type: String, enum: ["free", "pro", "enterprise"], default: "free" },
+    status: { type: String, enum: TENANT_STATUSES, default: 'active' },
+    plan: { type: String, enum: PLANS, default: 'free' },
 
     // company details
     profile: {
@@ -30,9 +32,9 @@ const tenantSchema = new mongoose.Schema(
       phone: { type: String, trim: true, default: '' },
       website: { type: String, trim: true, default: '' },
       industry: { type: String, trim: true, default: '' },
-      size: { type: String, enum: ["1-10", "11-50", "51-200", "201-1000", "1000+"] },
+      size: { type: String, enum: COMPANY_SIZES },
       country: { type: String, trim: true, uppercase: true, default: '' },
-      timezone: { type: String, trim: true, default: "UTC" },
+      timezone: { type: String, trim: true, default: 'UTC' },
       address: {
         line1: { type: String, default: '' },
         line2: { type: String, default: '' },
@@ -44,18 +46,16 @@ const tenantSchema = new mongoose.Schema(
 
     branding: {
       logoUrl: { type: String, default: '' },
-      primaryColor: { type: String, default: "#2563eb" },
-      secondaryColor: { type: String, default: "#1e293b" },
+      primaryColor: { type: String, default: '#2563eb' },
+      secondaryColor: { type: String, default: '#1e293b' },
     },
   },
   { timestamps: true }
 );
 
-// The database name is always built from the subdomain by the server, never typed by a user
-tenantSchema.pre("validate", function () {
-  if (this.isNew) this.dbName = `tenant_${this.subdomain}`;
+// The database name is built from the subdomain by the server, never typed by a user
+tenantSchema.pre('validate', function () {
+  if (this.isNew) this.dbName = dbNameFor(this.subdomain);
 });
 
-export default mongoose.model("Tenant", tenantSchema);
-
-export { SUBDOMAIN_PATTERN, RESERVED_SUBDOMAINS };
+export default mongoose.model('Tenant', tenantSchema);

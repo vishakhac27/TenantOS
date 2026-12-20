@@ -1,6 +1,7 @@
 import express from "express";
 import cors from "cors";
-import tenantRoutes from "./routes/tenant.routes.js";
+import tenantRoutes from "./routes/platform/tenantRoutes.js";
+import tenantMiddleware from './middleware/tenantMiddleware.js';
 
 const app = express();
 
@@ -12,5 +13,9 @@ app.get("/health", (req, res) => {
 });
 
 app.use("/api/v1/tenants", tenantRoutes);
+
+app.get('/api/v1/whoami', tenantMiddleware, (req, res) => {
+  res.json({ success: true, data: { tenant: req.tenant, database: req.db.name } });
+});  //we will use this endpoint to test if the tenantMiddleware is working correctly
 
 export default app;

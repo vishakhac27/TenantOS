@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { createTenant, getTenantBySubdomain } from "../controllers/tenant.controller.js";
+import { createTenant, getTenantBySubdomain } from "../../controllers/platform/tenantController.js";
 
 const router = Router();
 

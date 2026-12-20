@@ -1,4 +1,4 @@
-import Tenant from '../models/master/Tenant.js';
+import Tenant from '../../models/master/Tenant.js';
 
 export async function createTenant(req, res) {
   
