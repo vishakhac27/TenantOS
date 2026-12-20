@@ -15,7 +15,7 @@ app.get("/health", (req, res) => {
 app.use("/api/v1/tenants", tenantRoutes);
 
 app.get('/api/v1/whoami', tenantMiddleware, (req, res) => {
-  res.json({ success: true, data: { tenant: req.tenant, database: req.db.name } });
-});  //we will use this endpoint to test if the tenantMiddleware is working correctly
+  res.json({ success: true, data: { tenant: req.tenant, database: req.db.name, models: Object.keys(req.db.models) } });
+});  //we will use this endpoint to test, later we will remove it
 
 export default app;
