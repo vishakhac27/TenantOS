@@ -1,12 +1,20 @@
 import Tenant from '../models/master/Tenant.js';
 import { SUBDOMAIN_PATTERN } from '../config/tenantRules.js';
 
+
 const notFound = { status: 404, code: 'TENANT_NOT_FOUND', message: 'No company with this address' };
 
 export function extractSubdomain(req) {
   const base = process.env.BASE_DOMAIN || 'localhost';
-  const host = req.hostname; // it will be the subdomain in production, but localhost in development)
-
+  const host = req.hostname;
+ 
+  console.log('Hostname:', host);
+  console.log('Tenant header:', req.get('x-tenant-subdomain'));
+  console.log('NODE_ENV:', process.env.NODE_ENV); // it will be the subdomain in production, but localhost in development)
+  console.log('Hostname:', req.hostname);
+  console.log('Tenant header:', req.get('x-tenant-subdomain'));
+  console.log('NODE_ENV:', process.env.NODE_ENV);
+  
   if (host.endsWith(`.${base}`)) {
     const sub = host.slice(0, -(base.length + 1));
     if (!sub.includes('.')) return sub;
