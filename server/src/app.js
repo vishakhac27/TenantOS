@@ -2,8 +2,16 @@ import express from "express";
 import cors from "cors";
 import tenantRoutes from "./routes/platform/tenantRoutes.js";
 import tenantMiddleware from './middleware/tenantMiddleware.js';
+import authRoutes from './routes/platform/authRoutes.js';
 
 const app = express();
+
+app.get('/', (req, res) => {
+  res.json({
+    success: true,
+    message: 'TenantOS Backend is running!'
+  });
+});
 
 app.use(cors());
 app.use(express.json());
@@ -17,5 +25,7 @@ app.use("/api/v1/tenants", tenantRoutes);
 app.get('/api/v1/whoami', tenantMiddleware, (req, res) => {
   res.json({ success: true, data: { tenant: req.tenant, database: req.db.name, models: Object.keys(req.db.models) } });
 });  //we will use this endpoint to test, later we will remove it
+
+app.use('/api/v1/auth', authRoutes);
 
 export default app;
