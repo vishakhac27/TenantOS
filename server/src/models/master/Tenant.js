@@ -55,7 +55,9 @@ const tenantSchema = new mongoose.Schema(
 
 // The database name is built from the subdomain by the server, never typed by a user
 tenantSchema.pre('validate', function () {
-  if (this.isNew) this.dbName = dbNameFor(this.subdomain);
+  if (this.isNew && this.subdomain) {
+    this.dbName = dbNameFor(this.subdomain);
+  }
 });
 
 export default mongoose.model('Tenant', tenantSchema);
