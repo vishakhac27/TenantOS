@@ -22,7 +22,7 @@ export async function login({ db, tenant, email, password, userAgent }) {
   );
   if (!user || user.status !== 'active' || !passwordOk) return null;
 
-  const accessToken = signAccessToken({
+  const accessToken = generateAccessToken({
     userId: String(user._id),
     tenantId: String(tenant._id),
   });
