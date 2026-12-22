@@ -17,7 +17,7 @@ export function generateAccessToken(userId, tenantId) {
 
 // Throws if the token is invalid or expired
 export function verifyAccessToken(token) {
-  return jwt.verify(token, process.env.JWT_ACCESS_SECRET);
+  return jwt.verify(token, process.env.JWT_ACCESS_SECRET, { algorithms: ['HS256'] });
 }
 
 export const hashToken = (token) => crypto.createHash('sha256').update(token).digest('hex');
