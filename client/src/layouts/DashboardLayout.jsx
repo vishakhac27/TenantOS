@@ -1,9 +1,9 @@
+
 import { Outlet } from 'react-router-dom';
 
 function DashboardLayout() {
   return (
-    <div>
-      <h2>TenantOS Dashboard</h2>
+    <div className="min-h-screen">
       <Outlet />
     </div>
   );
