@@ -1,0 +1,59 @@
+.as {
+  position: sticky;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  width: 250px;
+  height: 100vh;
+  padding: 20px 16px;
+  box-sizing: border-box;
+  background: #fff;
+  border-right: 1px solid #e7e4f6;
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+}
+.as-brand {
+  padding: 0 10px 28px;
+  color: #12133a;
+  font-size: 21px;
+  font-weight: 800;
+}
+.as-brand span {
+  color: #4f32d1;
+}
+.as-menu {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 6px;
+}
+.as .as-menu a,
+.as button {
+  padding: 12px 14px;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  color: #55577a;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+.as .as-menu a:hover,
+.as button:hover {
+  background: #f1edff;
+  color: #4f32d1;
+}
+.as .as-menu a.active {
+  background: #4f32d1;
+  color: #fff;
+  box-shadow: 0 8px 18px #4f32d140;
+}
+@media (max-width: 700px) {
+  .as {
+    width: 190px;
+    padding: 14px 8px;
+  }
+}

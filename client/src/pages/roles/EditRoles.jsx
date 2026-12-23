@@ -1,285 +1,127 @@
-
-import { useState } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useState } from "react";
+import { useNavigate, useParams } from "react-router-dom";
+import "./CreateRole.css";
 
 const permissionGroups = [
-  {
-    name: 'Dashboard',
-    permissions: [
-      { label: 'View Dashboard', value: 'dashboard.view' },
-    ],
-  },
-  {
-    name: 'Users',
-    permissions: [
-      { label: 'View Users', value: 'users.view' },
-      { label: 'Create Users', value: 'users.create' },
-      { label: 'Edit Users', value: 'users.edit' },
-      { label: 'Delete Users', value: 'users.delete' },
-    ],
-  },
-  {
-    name: 'Roles & Permissions',
-    permissions: [
-      { label: 'View Roles', value: 'roles.view' },
-      { label: 'Create Roles', value: 'roles.create' },
-      { label: 'Edit Roles', value: 'roles.edit' },
-      { label: 'Delete Roles', value: 'roles.delete' },
-    ],
-  },
-  {
-    name: 'Audit Logs',
-    permissions: [
-      { label: 'View Audit Logs', value: 'audit.view' },
-      { label: 'Export Audit Logs', value: 'audit.export' },
-    ],
-  },
-  {
-    name: 'Settings',
-    permissions: [
-      { label: 'View Settings', value: 'settings.view' },
-      { label: 'Edit Settings', value: 'settings.edit' },
-    ],
-  },
-];
+  ["Dashboard", "dashboard", ["view:View Dashboard"]],
+  ["Users", "users", ["view:View Users", "create:Create Users", "edit:Edit Users", "delete:Delete Users"]],
+  ["Roles & Permissions", "roles", ["view:View Roles", "create:Create Roles", "edit:Edit Roles", "delete:Delete Roles"]],
+  ["Audit Logs", "audit", ["view:View Audit Logs", "export:Export Audit Logs"]],
+  ["Settings", "settings", ["view:View Settings", "edit:Edit Settings"]],
+].map(([category, key, items]) => ({
+  category,
+  permissions: items.map((item) => {
+    const [action, label] = item.split(":");
+    return { id: `${key}.${action}`, label };
+  }),
+}));
 
-function EditRoles() {
+const allPermissions = permissionGroups.flatMap((g) => g.permissions.map((p) => p.id));
+const loadRoles = () => JSON.parse(localStorage.getItem("tenantos_roles") || "[]");
+
+export default function EditRoles() {
   const navigate = useNavigate();
   const { id } = useParams();
+  const [role] = useState(() => loadRoles().find((r) => String(r.id) === id));
+  const [name, setName] = useState(role?.name || "");
+  const [description, setDescription] = useState(role?.description || "");
+  const [selected, setSelected] = useState(role?.permissions || []);
+  const [error, setError] = useState("");
 
-  const [role, setRole] = useState(() => {
-    const savedRoles = JSON.parse(
-      localStorage.getItem('tenantos_roles') || '[]'
-    );
+  const toggle = (value) =>
+    setSelected((prev) => (prev.includes(value) ? prev.filter((x) => x !== value) : [...prev, value]));
 
-    return savedRoles.find((item) => String(item.id) === id) || null;
-  });
-
-  const [name, setName] = useState(role?.name || '');
-  const [description, setDescription] = useState(
-    role?.description || ''
-  );
-  const [selectedPermissions, setSelectedPermissions] = useState(
-    role?.permissions || []
-  );
-  const [error, setError] = useState('');
-
-  const allPermissions = permissionGroups.flatMap((group) =>
-    group.permissions.map((permission) => permission.value)
-  );
-
-  const handlePermissionChange = (permission) => {
-    setSelectedPermissions((previous) =>
-      previous.includes(permission)
-        ? previous.filter((item) => item !== permission)
-        : [...previous, permission]
-    );
-  };
+  const allSelected = allPermissions.every((p) => selected.includes(p));
 
   const handleSave = (e) => {
     e.preventDefault();
+    const trimmed = name.trim();
+    if (!trimmed) return setError("Please enter a role name.");
 
-    if (!name.trim()) {
-      setError('Please enter a role name.');
-      return;
-    }
+    const roles = loadRoles();
+    if (roles.some((r) => String(r.id) !== id && r.name.toLowerCase() === trimmed.toLowerCase()))
+      return setError("A role with this name already exists.");
 
-    const savedRoles = JSON.parse(
-      localStorage.getItem('tenantos_roles') || '[]'
+    const updated = roles.map((r) =>
+      String(r.id) === id
+        ? { ...r, name: trimmed, description: description.trim(), permissions: selected }
+        : r
     );
-
-    const duplicate = savedRoles.some(
-      (item) =>
-        String(item.id) !== id &&
-        item.name.toLowerCase() === name.trim().toLowerCase()
-    );
-
-    if (duplicate) {
-      setError('A role with this name already exists.');
-      return;
-    }
-
-    const updatedRoles = savedRoles.map((item) =>
-      String(item.id) === id
-        ? {
-            ...item,
-            name: name.trim(),
-            description: description.trim(),
-            permissions: selectedPermissions,
-          }
-        : item
-    );
-
-    localStorage.setItem(
-      'tenantos_roles',
-      JSON.stringify(updatedRoles)
-    );
-
-    navigate('/roles');
+    localStorage.setItem("tenantos_roles", JSON.stringify(updated));
+    navigate("/roles");
   };
 
   if (!role) {
     return (
-      <div className="min-h-screen bg-[#f5f6fa] p-8">
-        <h2 className="text-xl font-bold text-slate-800">
-          Role not found
-        </h2>
-        <p className="mt-2 text-sm text-slate-500">
-          This role could not be found in saved roles.
-        </p>
-        <button
-          onClick={() => navigate('/roles')}
-          className="mt-5 rounded-lg bg-indigo-600 px-5 py-2.5 text-white"
-        >
-          Back to Roles
-        </button>
+      <div className="cr">
+        <div className="cr-wrap">
+          <h1>Role not found</h1>
+          <p className="cr-muted">This role could not be found in saved roles.</p>
+          <button className="cr-btn" onClick={() => navigate("/roles")}>Back to Roles</button>
+        </div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-[#f5f6fa] p-5 md:p-8">
-      <div className="mx-auto max-w-4xl">
-        <button
-          onClick={() => navigate('/roles')}
-          className="mb-5 text-sm font-medium text-indigo-600 hover:text-indigo-800"
-        >
-          ← Back to Roles
-        </button>
+    <div className="cr">
+      <form className="cr-wrap" onSubmit={handleSave}>
+        <button type="button" className="cr-back" onClick={() => navigate("/roles")}>← Back to Roles</button>
+        <h1>Edit <em>Role</em></h1>
+        <p className="cr-muted">Update role information and manage its permissions.</p>
 
-        <div className="mb-7">
-          <h1 className="text-2xl font-bold text-slate-900">
-            Edit Role
-          </h1>
-          <p className="mt-1 text-sm text-slate-500">
-            Update role information and manage its permissions.
-          </p>
+        <div className="cr-card">
+          <h2>Basic Information</h2>
+          <label htmlFor="er-name">Role Name *</label>
+          <input
+            id="er-name"
+            className="cr-field"
+            value={name}
+            placeholder="Enter role name"
+            onChange={(e) => { setName(e.target.value); setError(""); }}
+          />
+          <label htmlFor="er-desc">Description</label>
+          <textarea
+            id="er-desc"
+            className="cr-field"
+            rows="3"
+            value={description}
+            placeholder="Describe this role"
+            onChange={(e) => setDescription(e.target.value)}
+          />
+          {error && <p className="cr-error" role="alert">{error}</p>}
         </div>
 
-        <form onSubmit={handleSave} className="space-y-6">
-          <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
-            <h2 className="mb-5 text-lg font-bold text-slate-800">
-              Basic Information
-            </h2>
-
-            <div className="space-y-4">
-              <div>
-                <label className="mb-2 block text-sm font-medium text-slate-700">
-                  Role Name *
-                </label>
-                <input
-                  type="text"
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                  className="w-full rounded-lg border border-slate-200 px-4 py-3 text-sm outline-none focus:border-indigo-500"
-                  placeholder="Enter role name"
-                />
-              </div>
-
-              <div>
-                <label className="mb-2 block text-sm font-medium text-slate-700">
-                  Description
-                </label>
-                <textarea
-                  value={description}
-                  onChange={(e) => setDescription(e.target.value)}
-                  rows="3"
-                  className="w-full rounded-lg border border-slate-200 px-4 py-3 text-sm outline-none focus:border-indigo-500"
-                  placeholder="Describe this role"
-                />
-              </div>
-            </div>
-          </section>
-
-          <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
-            <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-              <div>
-                <h2 className="text-lg font-bold text-slate-800">
-                  Permissions
-                </h2>
-                <p className="mt-1 text-sm text-slate-500">
-                  Choose what this role is allowed to access.
-                </p>
-              </div>
-
-              <button
-                type="button"
-                onClick={() =>
-                  setSelectedPermissions(
-                    selectedPermissions.length === allPermissions.length
-                      ? []
-                      : allPermissions
-                  )
-                }
-                className="text-sm font-semibold text-indigo-600 hover:text-indigo-800"
-              >
-                {selectedPermissions.length === allPermissions.length
-                  ? 'Deselect All'
-                  : 'Select All'}
-              </button>
-            </div>
-
-            <div className="space-y-5">
-              {permissionGroups.map((group) => (
-                <div
-                  key={group.name}
-                  className="rounded-lg border border-slate-100 p-4"
-                >
-                  <h3 className="mb-3 font-semibold text-slate-800">
-                    {group.name}
-                  </h3>
-
-                  <div className="grid gap-3 sm:grid-cols-2">
-                    {group.permissions.map((permission) => (
-                      <label
-                        key={permission.value}
-                        className="flex cursor-pointer items-center gap-3 text-sm text-slate-600"
-                      >
-                        <input
-                          type="checkbox"
-                          checked={selectedPermissions.includes(
-                            permission.value
-                          )}
-                          onChange={() =>
-                            handlePermissionChange(permission.value)
-                          }
-                          className="h-4 w-4 accent-indigo-600"
-                        />
-                        {permission.label}
-                      </label>
-                    ))}
-                  </div>
-                </div>
-              ))}
-            </div>
-          </section>
-
-          {error && (
-            <p className="text-sm font-medium text-red-600">
-              {error}
-            </p>
-          )}
-
-          <div className="flex justify-end gap-3">
-            <button
-              type="button"
-              onClick={() => navigate('/roles')}
-              className="rounded-lg border border-slate-200 bg-white px-5 py-2.5 text-sm font-semibold text-slate-600 hover:bg-slate-50"
-            >
-              Cancel
-            </button>
-
-            <button
-              type="submit"
-              className="rounded-lg bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white shadow-md hover:bg-indigo-700"
-            >
-              Save Changes
-            </button>
+        <div className="cr-card">
+          <div className="cr-row">
+            <h2>Permissions</h2>
+            <span className="cr-pill">{selected.length} / {allPermissions.length} selected</span>
           </div>
-        </form>
-      </div>
+          <label className="cr-row cr-all">
+            Select all permissions
+            <input type="checkbox" checked={allSelected} onChange={() => setSelected(allSelected ? [] : allPermissions)} />
+          </label>
+
+          {permissionGroups.map((group) => (
+            <div className="cr-group" key={group.category}>
+              <div className="cr-title">{group.category}</div>
+              <div className="cr-grid">
+                {group.permissions.map((p) => (
+                  <label key={p.id}>
+                    <input type="checkbox" checked={selected.includes(p.id)} onChange={() => toggle(p.id)} />
+                    {p.label}
+                  </label>
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
+
+        <div className="cr-actions">
+          <button type="button" className="cr-btn outline" onClick={() => navigate("/roles")}>Cancel</button>
+          <button type="submit" className="cr-btn">Save Changes</button>
+        </div>
+      </form>
     </div>
   );
 }
-
-export default EditRoles;

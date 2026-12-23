@@ -1,10 +1,16 @@
-function Sidebar() {
+
+import { NavLink } from "react-router-dom";
+import "./Sidebar.css";
+
+export default function Sidebar({ onLogout }) {
   return (
-    <div>
-      <h1>Sidebar</h1>
-      <p>Welcome to TenantOS</p>
-    </div>
+    <aside className="as">
+      <div className="as-brand"><span>◆</span> TenantOS</div>
+      <div className="as-menu">
+        <NavLink to="/dashboard">▦ Dashboard</NavLink>
+        <NavLink to="/roles">⬡ Roles &amp; Permissions</NavLink>
+      </div>
+      <button type="button" onClick={onLogout}>Log out</button>
+    </aside>
   );
 }
-
-export default Sidebar;
