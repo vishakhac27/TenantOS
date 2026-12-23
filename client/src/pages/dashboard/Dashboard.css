@@ -1,0 +1,197 @@
+@import url("https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap");
+
+/* Page */
+.db {
+  box-sizing: border-box;
+  min-height: 100vh;
+  padding: 28px 32px;
+  background: #f7f6fc;
+  color: #12133a;
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+}
+.db * {
+  box-sizing: border-box;
+}
+.db h1 {
+  margin: 0;
+  font-size: 26px;
+  font-weight: 800;
+}
+.db h2 {
+  margin: 0 0 18px;
+  font-size: 16px;
+}
+.db p,
+.db small {
+  margin: 0;
+  color: #6b6d8a;
+  font-size: 13px;
+}
+.db a {
+  color: #4f32d1;
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+/* Header */
+.db-top {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+.db .db-btn {
+  padding: 11px 18px;
+  border-radius: 8px;
+  background: #4f32d1;
+  color: #fff;
+}
+
+/* Cards */
+.db-card {
+  padding: 20px;
+  background: #fff;
+  border: 1px solid #e8e6f3;
+  border-radius: 12px;
+  box-shadow: 0 1px 3px #1214400d;
+}
+.db-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 16px;
+  margin: 22px 0 16px;
+}
+.db-stats .db-card {
+  border-top: 3px solid #4f32d1;
+}
+.db-stats strong {
+  display: block;
+  margin: 8px 0 2px;
+  font-size: 30px;
+}
+.db-columns {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+/* Bar chart */
+.db-bar {
+  display: grid;
+  grid-template-columns: 120px 1fr 30px;
+  gap: 12px;
+  align-items: center;
+  margin-bottom: 14px;
+  font-size: 13px;
+}
+.db-bar div {
+  height: 8px;
+  overflow: hidden;
+  border-radius: 8px;
+  background: #f0eefb;
+}
+.db-bar b {
+  display: block;
+  height: 100%;
+  background: #4f32d1;
+}
+
+/* Donut chart */
+.db-donut {
+  display: grid;
+  place-items: center;
+  width: 150px;
+  height: 150px;
+  margin: 0 auto;
+  border-radius: 50%;
+}
+.db-donut span {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 108px;
+  height: 108px;
+  border-radius: 50%;
+  background: #fff;
+  font-size: 26px;
+  font-weight: 800;
+}
+.db ul {
+  margin: 18px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 13px;
+}
+.db li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 0;
+}
+.db li b {
+  margin-left: auto;
+}
+.db li::before {
+  content: "";
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #e5728a;
+}
+.db li.a::before {
+  background: #4f32d1;
+}
+.db li.p::before {
+  background: #f5b942;
+}
+
+/* Table */
+.db-scroll {
+  overflow-x: auto;
+}
+.db table {
+  width: 100%;
+  min-width: 480px;
+  margin-top: 8px;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 13px;
+}
+.db th,
+.db td {
+  padding: 12px;
+  border-bottom: 1px solid #efedf8;
+}
+.db th {
+  color: #6b6d8a;
+  font-size: 11px;
+  text-transform: uppercase;
+}
+.db-tag {
+  padding: 4px 10px;
+  border-radius: 20px;
+  background: #ffe8ec;
+  color: #b4233c;
+  font-weight: 600;
+}
+.db-tag.active {
+  background: #e3f8ee;
+  color: #087a4b;
+}
+.db-tag.pending {
+  background: #fff4d9;
+  color: #96610a;
+}
+
+@media (max-width: 900px) {
+  .db {
+    padding: 16px;
+  }
+  .db-columns {
+    grid-template-columns: 1fr;
+  }
+}
