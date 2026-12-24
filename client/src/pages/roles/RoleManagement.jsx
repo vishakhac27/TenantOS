@@ -1,27 +1,30 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import "./RolesManagement.css";
+import { ALL_PERMISSIONS, DEFAULT_ROLES } from "../../../../server/src/config/permissions";
 
 const KEY = "tenantos_roles";
-const initialRoles = [
-  [1, "Admin", "Full system access", 12, "Dec 15, 2026", "Active"],
-  [2, "Sales Manager", "Access to sales data", 8, "Dec 14, 2026", "Active"],
-  [3, "Contractor", "Access to contract details", 5, "Dec 12, 2026", "Terminated"],
-  [4, "Worker", "Working staff access", 24, "Dec 10, 2026", "Pending"],
-  [5, "Finance Admin", "Finance access", 6, "Dec 08, 2026", "Active"],
-  [6, "Team Lead", "Team management access", 10, "Dec 05, 2026", "Active"],
-].map(([id, name, description, users, date, status]) => ({ id, name, description, users, date, status }));
 
 function loadRoles() {
   const saved = JSON.parse(localStorage.getItem(KEY) || "[]");
-  if (localStorage.getItem(`${KEY}_initialized`)) return saved;
-  const merged = [
-    ...initialRoles,
-    ...saved.filter((s) => !initialRoles.some((d) => String(d.id) === String(s.id))),
-  ];
-  localStorage.setItem(KEY, JSON.stringify(merged));
-  localStorage.setItem(`${KEY}_initialized`, "true");
-  return merged;
+  const system = DEFAULT_ROLES.map((role) => {
+    const old = saved.find((s) => s.name === role.name);
+    return {
+      id: `system-${role.name.toLowerCase()}`,
+      description: role.name === "Admin" ? "Full system access" : "Standard member access",
+      users: old?.users || 0,
+      date: "—",
+      status: "Active",
+      ...role,
+    };
+  });
+  // Keep custom roles; drop the old demo roles (ids 1-6)
+  const custom = saved.filter(
+    (r) => !system.some((s) => s.name === r.name) && !(Number(r.id) >= 1 && Number(r.id) <= 6)
+  );
+  const roles = [...system, ...custom];
+  localStorage.setItem(KEY, JSON.stringify(roles));
+  return roles;
 }
 
 export default function RoleManagement() {
@@ -32,7 +35,7 @@ export default function RoleManagement() {
   const [selected, setSelected] = useState(null);
 
   const handleDelete = (role) => {
-    if (role.name.toLowerCase() === "admin") return alert("The Admin role cannot be deleted.");
+    if (role.isSystem) return alert("System roles cannot be deleted.");
     if (Number(role.users) > 0)
       return alert(`Cannot delete ${role.name} because ${role.users} users are assigned to this role.`);
     if (!window.confirm(`Are you sure you want to delete ${role.name}?`)) return;
@@ -92,15 +95,19 @@ export default function RoleManagement() {
             <tbody>
               {filtered.map((role) => (
                 <tr key={role.id}>
-                  <td><b>{role.name}</b></td>
+                  <td><b>{role.name}</b>{role.isSystem && <small> · System</small>}</td>
                   <td>{role.description}</td>
                   <td>{role.users}</td>
                   <td>{role.date}</td>
                   <td><span className={`rm-status ${(role.status || "").toLowerCase()}`}>{role.status}</span></td>
                   <td className="rm-actions">
                     <button onClick={() => setSelected(role)}>View</button>
-                    <button onClick={() => navigate(`/roles/${role.id}/edit`)}>Edit</button>
-                    <button className="danger" onClick={() => handleDelete(role)}>Delete</button>
+                    {!role.isSystem && (
+                      <>
+                        <button onClick={() => navigate(`/roles/${role.id}/edit`)}>Edit</button>
+                        <button className="danger" onClick={() => handleDelete(role)}>Delete</button>
+                      </>
+                    )}
                   </td>
                 </tr>
               ))}
@@ -121,7 +128,7 @@ export default function RoleManagement() {
               ["Assigned Users", selected.users],
               ["Created At", selected.date],
               ["Status", selected.status],
-              ["Permissions", selected.permissions?.join(", ") || "No permissions added"],
+              ["Permissions", selected.permissions?.filter((p) => ALL_PERMISSIONS.includes(p)).join(", ") || "No permissions added"],
             ].map(([label, value]) => (
               <p key={label}><small>{label}</small>{value}</p>
             ))}

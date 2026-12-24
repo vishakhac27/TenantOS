@@ -1,22 +1,16 @@
 import { useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import "./CreateRole.css";
+import { ALL_PERMISSIONS } from "../../../../server/src/config/permissions";
 
-const permissionGroups = [
-  ["Dashboard", "dashboard", ["view:View Dashboard"]],
-  ["Users", "users", ["view:View Users", "create:Create Users", "edit:Edit Users", "delete:Delete Users"]],
-  ["Roles & Permissions", "roles", ["view:View Roles", "create:Create Roles", "edit:Edit Roles", "delete:Delete Roles"]],
-  ["Audit Logs", "audit", ["view:View Audit Logs", "export:Export Audit Logs"]],
-  ["Settings", "settings", ["view:View Settings", "edit:Edit Settings"]],
-].map(([category, key, items]) => ({
-  category,
-  permissions: items.map((item) => {
-    const [action, label] = item.split(":");
-    return { id: `${key}.${action}`, label };
+const permissionGroups = [...new Set(ALL_PERMISSIONS.map((p) => p.split(":")[0]))].map((key) => ({
+  category: key[0].toUpperCase() + key.slice(1),
+  permissions: ALL_PERMISSIONS.filter((p) => p.startsWith(`${key}:`)).map((id) => {
+    const action = id.split(":")[1];
+    return { id, label: `${action[0].toUpperCase()}${action.slice(1)} ${key}` };
   }),
 }));
 
-const allPermissions = permissionGroups.flatMap((g) => g.permissions.map((p) => p.id));
 const loadRoles = () => JSON.parse(localStorage.getItem("tenantos_roles") || "[]");
 
 export default function EditRoles() {
@@ -25,13 +19,15 @@ export default function EditRoles() {
   const [role] = useState(() => loadRoles().find((r) => String(r.id) === id));
   const [name, setName] = useState(role?.name || "");
   const [description, setDescription] = useState(role?.description || "");
-  const [selected, setSelected] = useState(role?.permissions || []);
+  const [selected, setSelected] = useState(
+    () => role?.permissions?.filter((p) => ALL_PERMISSIONS.includes(p)) || []
+  );
   const [error, setError] = useState("");
 
   const toggle = (value) =>
     setSelected((prev) => (prev.includes(value) ? prev.filter((x) => x !== value) : [...prev, value]));
 
-  const allSelected = allPermissions.every((p) => selected.includes(p));
+  const allSelected = ALL_PERMISSIONS.every((p) => selected.includes(p));
 
   const handleSave = (e) => {
     e.preventDefault();
@@ -51,12 +47,14 @@ export default function EditRoles() {
     navigate("/roles");
   };
 
-  if (!role) {
+  if (!role || role.isSystem) {
     return (
       <div className="cr">
         <div className="cr-wrap">
-          <h1>Role not found</h1>
-          <p className="cr-muted">This role could not be found in saved roles.</p>
+          <h1>{role ? "System role" : "Role not found"}</h1>
+          <p className="cr-muted">
+            {role ? "System roles cannot be edited." : "This role could not be found in saved roles."}
+          </p>
           <button className="cr-btn" onClick={() => navigate("/roles")}>Back to Roles</button>
         </div>
       </div>
@@ -95,11 +93,11 @@ export default function EditRoles() {
         <div className="cr-card">
           <div className="cr-row">
             <h2>Permissions</h2>
-            <span className="cr-pill">{selected.length} / {allPermissions.length} selected</span>
+            <span className="cr-pill">{selected.length} / {ALL_PERMISSIONS.length} selected</span>
           </div>
           <label className="cr-row cr-all">
             Select all permissions
-            <input type="checkbox" checked={allSelected} onChange={() => setSelected(allSelected ? [] : allPermissions)} />
+            <input type="checkbox" checked={allSelected} onChange={() => setSelected(allSelected ? [] : ALL_PERMISSIONS)} />
           </label>
 
           {permissionGroups.map((group) => (

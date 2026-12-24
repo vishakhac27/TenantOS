@@ -27,7 +27,7 @@ function AppRouter() {
     <Routes>
       {/* Public routes */}
       <Route path="/" element={<Landing />} />
-      <Route path="/login" element={<Login />} />
+    { /* <Route path="/login" element={<Login />} /> */}
       <Route path="/register" element={<Register />} />
 
       {/* Protected routes */}

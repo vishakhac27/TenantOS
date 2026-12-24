@@ -9,7 +9,7 @@ const roleSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
-roleSchema.index({ name: 1 }, { unique: true });
+roleSchema.index({ name: 1 }, { unique: true, collation: { locale: 'en', strength: 2 } });
 
 
 

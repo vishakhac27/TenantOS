@@ -1,0 +1,90 @@
+@import url("https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap");
+
+/* Page */
+.au {
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
+  min-height: 100vh;
+  padding: 16px;
+  color: #12133a;
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+  background: radial-gradient(circle at 90% 10%, #cfc4ff 0, transparent 40%), #fbfaff;
+}
+
+/* Card */
+.au form {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  width: min(400px, 100%);
+  padding: 32px;
+  background: #fff;
+  border: 1px solid #e7e4f6;
+  border-radius: 16px;
+  box-shadow: 0 20px 45px #4f32d11f;
+}
+.au h1 {
+  margin: 0 0 6px;
+  font-size: 28px;
+}
+.au h1 em {
+  font-style: normal;
+  color: #4f32d1;
+}
+
+/* Inputs and buttons */
+.au input {
+  padding: 12px 14px;
+  border: 1px solid #ddd8f5;
+  border-radius: 10px;
+  font: inherit;
+}
+.au input:focus {
+  border-color: #4f32d1;
+  outline: 3px solid #e9e4ff;
+}
+.au button {
+  padding: 12px;
+  border: 0;
+  border-radius: 10px;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.au .au-btn {
+  background: #4f32d1;
+  color: #fff;
+}
+
+/* User / Admin tabs */
+.au-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  padding: 4px;
+  background: #f1edff;
+  border-radius: 12px;
+}
+.au-tabs button {
+  background: transparent;
+  color: #4f32d1;
+}
+.au .au-tabs button.on {
+  background: #4f32d1;
+  color: #fff;
+}
+
+/* Text */
+.au p {
+  margin: 0;
+  font-size: 14px;
+  text-align: center;
+}
+.au a {
+  color: #4f32d1;
+}
+.au .au-error {
+  color: #b4233c;
+}

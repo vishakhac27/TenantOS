@@ -1,23 +1,17 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import "./CreateRole.css";
+import { ALL_PERMISSIONS, DEFAULT_ROLES } from "../../../../server/src/config/permissions";
 
-const permissionGroups = [
-  ["Dashboard", "dashboard", ["view:View Dashboard"]],
-  ["Users", "users", ["view:View Users", "create:Create Users", "edit:Edit Users", "delete:Delete Users"]],
-  ["Roles & Permissions", "roles", ["view:View Roles", "create:Create Roles", "edit:Edit Roles", "delete:Delete Roles"]],
-  ["Audit Logs", "audit", ["view:View Audit Logs", "export:Export Audit Logs"]],
-  ["Settings", "settings", ["view:View Settings", "edit:Edit Settings"]],
-].map(([category, key, items]) => ({
-  category,
-  permissions: items.map((item) => {
-    const [action, label] = item.split(":");
-    return { id: `${key}.${action}`, label };
+const permissionGroups = [...new Set(ALL_PERMISSIONS.map((p) => p.split(":")[0]))].map((key) => ({
+  category: key[0].toUpperCase() + key.slice(1),
+  permissions: ALL_PERMISSIONS.filter((p) => p.startsWith(`${key}:`)).map((id) => {
+    const action = id.split(":")[1];
+    return { id, label: `${action[0].toUpperCase()}${action.slice(1)} ${key}` };
   }),
 }));
 
-const allPermissions = permissionGroups.flatMap((g) => g.permissions.map((p) => p.id));
-const defaultRoleNames = ["Admin", "Sales Manager", "Contractor", "Worker", "Finance Admin", "Team Lead"];
+const defaultRoleNames = DEFAULT_ROLES.map((r) => r.name);
 
 export default function CreateRole() {
   const navigate = useNavigate();
@@ -91,11 +85,11 @@ export default function CreateRole() {
         <div className="cr-card">
           <div className="cr-row">
             <h2>Permissions</h2>
-            <span className="cr-pill">{selected.length} / {allPermissions.length} selected</span>
+            <span className="cr-pill">{selected.length} / {ALL_PERMISSIONS.length} selected</span>
           </div>
           <label className="cr-row cr-all">
             Select all permissions
-            <input type="checkbox" checked={selected.length === allPermissions.length} onChange={() => toggleMany(allPermissions)} />
+            <input type="checkbox" checked={selected.length === ALL_PERMISSIONS.length} onChange={() => toggleMany(ALL_PERMISSIONS)} />
           </label>
 
           {permissionGroups.map((group) => {
