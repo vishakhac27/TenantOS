@@ -1,90 +1,163 @@
 @import url("https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap");
 
-/* Page */
+/* Layout: brand panel on the left, form on the right */
 .au {
-  box-sizing: border-box;
   display: grid;
-  place-items: center;
+  grid-template-columns: 1fr 1fr;
   min-height: 100vh;
-  padding: 16px;
+  background: #fff;
   color: #12133a;
   font-family: "Plus Jakarta Sans", system-ui, sans-serif;
-  background: radial-gradient(circle at 90% 10%, #cfc4ff 0, transparent 40%), #fbfaff;
+}
+.au * {
+  box-sizing: border-box;
+}
+.au::before {
+  content: "◆ TenantOS\A\A One Platform.\A Multiple Workspaces.\A Complete Control.";
+  white-space: pre-wrap;
+  display: flex;
+  align-items: center;
+  padding: 48px 10%;
+  color: #fff;
+  font-size: clamp(22px, 2.6vw, 36px);
+  font-weight: 800;
+  line-height: 1.5;
+  background: radial-gradient(circle at 90% 10%, #7c5cff 0, transparent 45%), radial-gradient(circle at 0 100%, #a24bdc 0, transparent 40%), #171a45;
 }
 
-/* Card */
+/* Form */
 .au form {
-  box-sizing: border-box;
+  align-self: center;
+  justify-self: center;
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 16px;
   width: min(400px, 100%);
-  padding: 32px;
-  background: #fff;
-  border: 1px solid #e7e4f6;
-  border-radius: 16px;
-  box-shadow: 0 20px 45px #4f32d11f;
+  padding: 32px 24px;
 }
 .au h1 {
-  margin: 0 0 6px;
-  font-size: 28px;
+  margin: 0 0 8px;
+  font-size: 30px;
+  font-weight: 800;
 }
-.au h1 em {
+.au em {
   font-style: normal;
   color: #4f32d1;
 }
-
-/* Inputs and buttons */
 .au input {
-  padding: 12px 14px;
-  border: 1px solid #ddd8f5;
+  width: 100%;
+  padding: 14px 16px;
+  border: 1px solid #dcdaea;
   border-radius: 10px;
+  background: #fbfaff;
   font: inherit;
+  font-size: 14px;
 }
 .au input:focus {
   border-color: #4f32d1;
   outline: 3px solid #e9e4ff;
+  background: #fff;
 }
+
+/* Buttons */
 .au button {
-  padding: 12px;
+  flex: 1;
+  padding: 13px;
   border: 0;
   border-radius: 10px;
+  background: transparent;
+  color: #4f32d1;
   font: inherit;
+  font-size: 14px;
   font-weight: 600;
   cursor: pointer;
 }
+.au button:focus-visible {
+  outline: 3px solid #a24bdc;
+  outline-offset: 2px;
+}
 .au .au-btn {
+  flex: none;
   background: #4f32d1;
   color: #fff;
+  box-shadow: 0 10px 22px #4f32d140;
+}
+.au .au-btn:hover {
+  background: #3f25b5;
+}
+.au .au-nav .au-btn {
+  flex: 1;
+}
+.au .au-back {
+  border: 1px solid #dcdaea;
+}
+.au-nav {
+  display: flex;
+  gap: 10px;
 }
 
-/* User / Admin tabs */
+/* Login tabs */
 .au-tabs {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
+  display: flex;
   gap: 4px;
   padding: 4px;
-  background: #f1edff;
   border-radius: 12px;
-}
-.au-tabs button {
-  background: transparent;
-  color: #4f32d1;
+  background: #f1edff;
 }
 .au .au-tabs button.on {
-  background: #4f32d1;
-  color: #fff;
+  background: #fff;
+  box-shadow: 0 2px 8px #12133a1f;
 }
 
-/* Text */
+/* Registration steps */
+.au-steps {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  margin: 0 0 6px;
+  padding: 0;
+  list-style: none;
+}
+.au-steps li {
+  padding-top: 10px;
+  border-top: 4px solid #eceaf6;
+  color: #8b8da8;
+  font-size: 12px;
+  font-weight: 600;
+}
+.au-steps li + li {
+  margin-left: 6px;
+}
+.au-steps b {
+  margin-right: 5px;
+}
+.au-steps li.done {
+  border-color: #4f32d1;
+  color: #4f32d1;
+}
+
+/* Messages and links */
 .au p {
   margin: 0;
-  font-size: 14px;
   text-align: center;
+  font-size: 14px;
 }
 .au a {
   color: #4f32d1;
+  font-weight: 600;
+  text-decoration: none;
 }
 .au .au-error {
+  padding: 10px;
+  border-radius: 8px;
+  background: #ffe8ec;
   color: #b4233c;
+}
+
+@media (max-width: 800px) {
+  .au {
+    grid-template-columns: 1fr;
+  }
+  .au::before {
+    display: none;
+  }
 }

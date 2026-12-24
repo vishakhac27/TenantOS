@@ -1,4 +1,5 @@
 import "./Landing.css";
+import { Link } from "react-router-dom";
 
 const nav = ["Home", "Features", "About", "Pricing", "Contact"];
 const features = [
@@ -63,7 +64,7 @@ export default function Landing({ heroImage }) {
         <nav>
           <b className="logo">◆ TenantOS</b>
           <ul>{nav.map((n) => <li key={n}><a href={`#${n.toLowerCase()}`}>{n}</a></li>)}</ul>
-          <button className="btn">Login →</button>
+          <Link to="/login" className="btn">Login →</Link>
         </nav>
         <header>
           <div>
