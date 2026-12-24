@@ -4,6 +4,12 @@ import cookieParser from 'cookie-parser';
 import tenantRoutes from "./routes/platform/tenantRoutes.js";
 import tenantMiddleware from './middleware/tenantMiddleware.js';
 import authRoutes from './routes/tenant/authRoutes.js';
+import authMiddleware from './middleware/authMiddleware.js';
+import permissionRoutes from './routes/tenant/permissionRoutes.js';
+import brandingRoutes from './routes/tenant/brandingRoutes.js';
+import roleRoutes from './routes/tenant/roleRoutes.js';
+import errorMiddleware from './middleware/errorMiddleware.js';
+
 
 const app = express();
 
@@ -25,10 +31,14 @@ app.get("/health", (req, res) => {
 
 app.use("/api/v1/tenants", tenantRoutes);
 app.use('/api/v1/auth', tenantMiddleware, authRoutes);
+app.use('/api/v1/permissions', tenantMiddleware, authMiddleware, permissionRoutes);
+app.use('/api/v1/branding', tenantMiddleware, brandingRoutes);
+app.use('/api/v1/roles', tenantMiddleware, authMiddleware, roleRoutes);
 
 app.get('/api/v1/whoami', tenantMiddleware, (req, res) => {
   res.json({ success: true, data: { tenant: req.tenant, database: req.db.name, models: Object.keys(req.db.models) } });
 });  //we will use this endpoint to test, later we will remove it
 
+app.use(errorMiddleware);
 
 export default app;

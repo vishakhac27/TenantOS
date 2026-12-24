@@ -12,3 +12,14 @@ export const DEFAULT_ROLES = [
   { name: 'Admin', permissions: ALL_PERMISSIONS, isSystem: true },
   { name: 'Member', permissions: MEMBER_PERMISSIONS, isSystem: true },
 ];
+
+export function groupedPermissions() {
+  const groups = {};
+  for (const permission of ALL_PERMISSIONS) {
+    const [resource, action] = permission.split(':');
+    if (resource && action) {
+      (groups[resource] ??= []).push(action);
+    }
+  }
+  return groups;
+}

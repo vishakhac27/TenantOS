@@ -22,7 +22,7 @@ export default async function authMiddleware(req, res, next) {
     }
 
     // 3. A token from another company must never work here
-    if (payload.tenantId !== String(req.tenant._id)) {
+    if (!req.tenant || payload.tenantId !== String(req.tenant._id)) {
      
       return unauthorized(res, 'INVALID_TOKEN', 'Invalid token');
     }
@@ -34,7 +34,9 @@ export default async function authMiddleware(req, res, next) {
       return unauthorized(res, 'INVALID_TOKEN', 'Invalid token');
     };
 
-    req.user = user; // available to every route after this
+    req.user = user;
+    req.role = (await req.db.model('Role').findById(user.roleId).select('name permissions').lean())
+      ?? { name: '', permissions: [], isSysyem: false}; // a missing role means no permissions
     return next();
   } catch (err) {
     console.error(err);
