@@ -9,7 +9,7 @@ import permissionRoutes from './routes/tenant/permissionRoutes.js';
 import brandingRoutes from './routes/tenant/brandingRoutes.js';
 import roleRoutes from './routes/tenant/roleRoutes.js';
 import errorMiddleware from './middleware/errorMiddleware.js';
-
+import userRoutes from './routes/tenant/userRoutes.js';
 
 const app = express();
 
@@ -34,6 +34,7 @@ app.use('/api/v1/auth', tenantMiddleware, authRoutes);
 app.use('/api/v1/permissions', tenantMiddleware, authMiddleware, permissionRoutes);
 app.use('/api/v1/branding', tenantMiddleware, brandingRoutes);
 app.use('/api/v1/roles', tenantMiddleware, authMiddleware, roleRoutes);
+app.use('/api/v1/users', tenantMiddleware, authMiddleware, userRoutes);
 
 app.get('/api/v1/whoami', tenantMiddleware, (req, res) => {
   res.json({ success: true, data: { tenant: req.tenant, database: req.db.name, models: Object.keys(req.db.models) } });
