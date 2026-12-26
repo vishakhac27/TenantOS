@@ -49,6 +49,7 @@ const tenantSchema = new mongoose.Schema(
       primaryColor: { type: String, default: '#2563eb' },
       secondaryColor: { type: String, default: '#1e293b' },
     },
+    features: { type: Map, of: Boolean, default: {} }, // only the flags this company changed
   },
   { timestamps: true }
 );

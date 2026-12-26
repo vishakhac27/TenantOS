@@ -34,7 +34,7 @@ export async function resolveTenantFromRequest(req) {
 
   // A cache will be added here later, before this database lookup
   const tenant = await Tenant.findOne({ subdomain })
-    .select('name subdomain dbName status plan branding')
+    .select('name subdomain dbName status plan branding features')
     .lean();
 
   if (!tenant) return { failure: notFound };

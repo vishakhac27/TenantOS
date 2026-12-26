@@ -2,7 +2,7 @@ export const ALL_PERMISSIONS = [
   'member:read', 'member:invite', 'member:edit', 'member:delete',
   'role:read', 'role:create', 'role:edit', 'role:delete',
   'project:read', 'project:create', 'project:edit', 'project:delete',
-  'branding:edit', 'billing:edit',
+  'branding:edit', 'billing:edit','feature:edit',
 ];
 
 export const MEMBER_PERMISSIONS = ['member:read', 'project:read', 'project:create'];
