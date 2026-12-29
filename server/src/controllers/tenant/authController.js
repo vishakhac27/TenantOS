@@ -1,5 +1,6 @@
 import { login, refresh, logout } from '../../services/tenant/authService.js';
 import { REFRESH_COOKIE, refreshCookieOptions, refreshCookieClearOptions } from '../../utils/authCookie.js';
+import { toUserDto, toRoleBrief } from '../../utils/dto.js';
 
 export async function loginUser(req, res) {
   const { email, password } = req.body ?? {};
@@ -30,7 +31,11 @@ export async function loginUser(req, res) {
     res.cookie(REFRESH_COOKIE, result.refreshToken, refreshCookieOptions(result.expiresAt));
     return res.json({
       success: true,
-      data: { accessToken: result.accessToken, user: result.user, role: result.role },
+      data: {
+        accessToken: result.accessToken,
+        user: toUserDto(result.user, result.role.name),
+        role: toRoleBrief(result.role),
+      },
     });
   } catch (err) {
     console.error(err);
@@ -39,13 +44,10 @@ export async function loginUser(req, res) {
 }
 
 export async function getMe(req, res) {
-  try {
-    const role = await req.db.model('Role').findById(req.user.roleId).select('name permissions').lean();
-    return res.json({ success: true, data: { user: req.user, role: req.role } });
-  } catch (err) {
-    console.error(err);
-    return res.status(500).json({ success: false, error: { code: 'INTERNAL', message: 'Something went wrong' } });
-  }
+  return res.json({
+    success: true,
+    data: { user: toUserDto(req.user, req.role.name), role: toRoleBrief(req.role) },
+  });
 }
 
 export async function refreshSession(req, res) {

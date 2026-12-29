@@ -11,6 +11,9 @@ import roleRoutes from './routes/tenant/roleRoutes.js';
 import errorMiddleware from './middleware/errorMiddleware.js';
 import userRoutes from './routes/tenant/userRoutes.js';
 import featureRoutes from './routes/tenant/featureRoutes.js';
+import invitationRoutes from './routes/tenant/invitationRoutes.js';
+import projectRoutes from './routes/tenant/projectRoutes.js';
+import requireFeature from './middleware/featureMiddleware.js';
 
 const app = express();
 
@@ -37,6 +40,8 @@ app.use('/api/v1/branding', tenantMiddleware, brandingRoutes);
 app.use('/api/v1/roles', tenantMiddleware, authMiddleware, roleRoutes);
 app.use('/api/v1/users', tenantMiddleware, authMiddleware, userRoutes);
 app.use('/api/v1/features', tenantMiddleware, authMiddleware, featureRoutes);
+app.use('/api/v1/invitations', tenantMiddleware, invitationRoutes);
+app.use('/api/v1/projects', tenantMiddleware, authMiddleware, requireFeature('projects'), projectRoutes);
 
 app.get('/api/v1/whoami', tenantMiddleware, (req, res) => {
   res.json({ success: true, data: { tenant: req.tenant, database: req.db.name, models: Object.keys(req.db.models) } });

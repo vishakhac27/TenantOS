@@ -28,7 +28,8 @@ export async function login({ db, tenant, email, password, userAgent }) {
   if (!user || user.status !== 'active' || !passwordOk) return null;
 
   const tokens = await issueTokens({ db, tenant, user, userAgent });
-  const role = await db.model('Role').findById(user.roleId).select('name permissions').lean();
+    const role = (await db.model('Role').findById(user.roleId).select('name permissions').lean())
+    ?? { name: '', permissions: [] };
 
   return { user, role, ...tokens };
 }

@@ -1,5 +1,6 @@
 import Tenant from '../../models/master/Tenant.js';
 import { registerCompany } from '../../services/platform/tenantService.js';
+import { toPublicTenant, toTenantSummary, toUserDto } from '../../utils/dto.js';
 
 function validateAdmin(admin) {
   if (!admin || typeof admin !== 'object') {
@@ -43,7 +44,10 @@ export async function createTenant(req, res) {
         password: admin.password,
       },
     });
-    return res.status(201).json({ success: true, data: result });
+        return res.status(201).json({
+      success: true,
+      data: { tenant: toPublicTenant(result.tenant), admin: toUserDto(result.admin, 'Admin') },
+    });
   } catch (err) {
     if (err.code === 11000) {
       return res.status(409).json({
@@ -74,5 +78,5 @@ export async function getTenantBySubdomain(req, res) {
       error: { code: 'TENANT_NOT_FOUND', message: 'No company with this subdomain' },
     });
   }
-  return res.json({ success: true, data: { tenant } });
+    return res.json({ success: true, data: { tenant: toTenantSummary(tenant) } });
 }

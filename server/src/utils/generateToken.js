@@ -29,3 +29,9 @@ export function createRefreshToken() {
     token, tokenHash: hashToken(token) 
   };
 }
+
+// A random secret for links (invitations). Only its hash is saved in the database.
+export function createOpaqueToken() {
+  const token = crypto.randomBytes(32).toString('hex');
+  return { token, tokenHash: hashToken(token) };
+}
