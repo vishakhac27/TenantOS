@@ -20,12 +20,16 @@ function UserProfile() {
         const userData = await getCurrentUser();
         setUser(userData || null);
       } catch (err) {
-        if (err.message === 'User account is unavailable') {
-          localStorage.removeItem('tenantos_access_token');
-          localStorage.removeItem('tenantos_subdomain');
-          navigate('/login', { replace: true });
-          return;
-        }
+       if (
+  err.status === 401 ||
+  err.message === 'User account is unavailable'
+) {
+  localStorage.removeItem('tenantos_access_token');
+  localStorage.removeItem('tenantos_subdomain');
+
+  navigate('/login', { replace: true });
+  return;
+}
 
         setError(err.message || 'Unable to load profile.');
       } finally {
