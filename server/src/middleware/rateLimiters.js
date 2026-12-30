@@ -27,3 +27,12 @@ export const loginAccountLimiter = rateLimit({
   legacyHeaders: false,
   handler: tooMany,
 });
+
+// Public endpoint that reveals which subdomains exist: 30 checks per minute per IP address
+export const subdomainCheckLimiter = rateLimit({
+  windowMs: 60 * 1000,
+  limit: 30,
+  standardHeaders: 'draft-7',
+  legacyHeaders: false,
+  handler: tooMany,
+});

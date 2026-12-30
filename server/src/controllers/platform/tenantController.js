@@ -1,6 +1,7 @@
 import Tenant from '../../models/master/Tenant.js';
 import { registerCompany } from '../../services/platform/tenantService.js';
 import { toPublicTenant, toTenantSummary, toUserDto } from '../../utils/dto.js';
+import { SUBDOMAIN_PATTERN, RESERVED_SUBDOMAINS } from '../../config/tenantRules.js';
 
 function validateAdmin(admin) {
   if (!admin || typeof admin !== 'object') {
@@ -79,4 +80,23 @@ export async function getTenantBySubdomain(req, res) {
     });
   }
     return res.json({ success: true, data: { tenant: toTenantSummary(tenant) } });
+}
+
+export async function checkSubdomain(req, res) {
+  try {
+    const name = typeof req.query.name === 'string' ? req.query.name.trim().toLowerCase() : '';
+
+    if (!SUBDOMAIN_PATTERN.test(name)) {
+      return res.json({ success: true, data: { available: false, reason: 'INVALID_FORMAT' } });
+    }
+    if (RESERVED_SUBDOMAINS.includes(name)) {
+      return res.json({ success: true, data: { available: false, reason: 'RESERVED' } });
+    }
+
+    const taken = await Tenant.exists({ subdomain: name }); // uses the unique index, so it is fast
+    return res.json({ success: true, data: { available: !taken, reason: taken ? 'TAKEN' : null } });
+  } catch (err) {
+    console.error(err);
+    return res.status(500).json({ success: false, error: { code: 'INTERNAL', message: 'Something went wrong' } });
+  }
 }
