@@ -1,59 +1,182 @@
-.as {
-  position: sticky;
-  top: 0;
-  display: flex;
-  flex-direction: column;
-  flex-shrink: 0;
-  width: 250px;
-  height: 100vh;
-  padding: 20px 16px;
-  box-sizing: border-box;
-  background: #fff;
-  border-right: 1px solid #e7e4f6;
-  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+
+/* Sidebar */
+
+.dashboard-sidebar {
+    width: 250px;
+    min-width: 250px;
+    height: 100vh;
+    position: sticky;
+    top: 0;
+    display: flex;
+    flex-direction: column;
+    padding: 25px 18px 20px;
+
+    background:
+        radial-gradient(circle at 0 0, #4f32d166, transparent 45%),
+        radial-gradient(circle at 100% 100%, #a24bdc4d, transparent 40%),
+        #171a45;
+
+    color: #ffffff;
+    flex-shrink: 0;
+    box-sizing: border-box;
 }
-.as-brand {
-  padding: 0 10px 28px;
-  color: #12133a;
-  font-size: 21px;
-  font-weight: 800;
+
+/* Branding */
+
+.sidebar-brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 5px 10px 25px;
+    margin-bottom: 28px;
+    border-bottom: 1px solid #ffffff1f;
+
+    color: #ffffff;
+    font-size: 22px;
+    font-weight: 800;
 }
-.as-brand span {
-  color: #4f32d1;
+
+.sidebar-logo {
+    width: 42px;
+    height: 42px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 12px;
+
+    background: linear-gradient(135deg, #7c5cff, #a24bdc);
+    color: white;
+    font-size: 23px;
+    font-weight: 800;
+    box-shadow: 0 8px 20px #7c5cff66;
 }
-.as-menu {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  gap: 6px;
+
+/* Section Heading */
+
+.sidebar-section-title {
+    padding: 0 12px;
+    margin-bottom: 15px;
+
+    color: #9a9dcc;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1.5px;
 }
-.as .as-menu a,
-.as button {
-  padding: 12px 14px;
-  border: 0;
-  border-radius: 10px;
-  background: none;
-  color: #55577a;
-  font-family: inherit;
-  font-size: 14px;
-  font-weight: 600;
-  text-align: left;
-  text-decoration: none;
-  cursor: pointer;
+
+/* Vertical Navigation */
+
+.sidebar-nav {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 9px;
+    width: 100%;
 }
-.as .as-menu a:hover,
-.as button:hover {
-  background: #f1edff;
-  color: #4f32d1;
+
+/* Navigation Links */
+
+.sidebar-link {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+
+    width: 100%;
+    padding: 13px 14px;
+    box-sizing: border-box;
+
+    border: 0;
+    border-radius: 12px;
+
+    color: #c9cbea;
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 600;
+
+    transition: all 0.2s ease;
 }
-.as .as-menu a.active {
-  background: #4f32d1;
-  color: #fff;
-  box-shadow: 0 8px 18px #4f32d140;
+
+.sidebar-link span {
+    width: 22px;
+    font-size: 19px;
+    text-align: center;
 }
+
+.sidebar-link:hover {
+    background: #ffffff14;
+    color: #ffffff;
+    transform: translateX(4px);
+}
+
+/* Active Link */
+
+.sidebar-link.active {
+    background: linear-gradient(90deg, #4f32d1, #8b46d9);
+    color: #ffffff;
+    box-shadow: 0 8px 20px #4f32d166;
+}
+
+/* Logout at Bottom */
+
+.sidebar-bottom {
+    margin-top: auto;
+    padding-top: 20px;
+    border-top: 1px solid #ffffff1f;
+}
+
+.logout-button {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 13px;
+
+    padding: 13px 14px;
+
+    background: #ffffff0a;
+    border: 1px solid #ffffff2e;
+    border-radius: 12px;
+
+    color: #c9cbea;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.logout-button span {
+    font-size: 19px;
+}
+
+.logout-button:hover {
+    background: #e5484d26;
+    border-color: #ff8a8e66;
+    color: #ffb4b6;
+}
+
+/* Responsive */
+
 @media (max-width: 700px) {
-  .as {
-    width: 190px;
-    padding: 14px 8px;
-  }
+    .dashboard-sidebar {
+        position: relative;
+        width: 100%;
+        min-width: 0;
+        height: auto;
+        min-height: auto;
+        padding: 15px;
+    }
+
+    .sidebar-brand {
+        padding-bottom: 15px;
+        margin-bottom: 15px;
+    }
+
+    .sidebar-nav {
+        flex-direction: column;
+    }
+
+    .sidebar-bottom {
+        margin-top: 20px;
+    }
 }

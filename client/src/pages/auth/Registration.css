@@ -1,0 +1,49 @@
+
+.register-steps {
+  display: flex;
+  gap: 8px;
+  margin: 0 0 28px;
+  padding: 0;
+  list-style: none;
+}
+
+.register-steps li {
+  flex: 1;
+  padding-top: 9px;
+  border-top: 3px solid #dbe2ec;
+  color: #94a3b8;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.register-steps li.done {
+  border-color: #4338ca;
+  color: #4338ca;
+}
+
+.register-nav {
+  display: flex;
+  gap: 12px;
+}
+
+.register-nav .login-submit {
+  flex: 1;
+}
+
+.register-back {
+  height: 50px;
+  padding: 0 22px;
+  border: 1px solid #dbe2ec;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #334155;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.register-back:hover {
+  border-color: #6366f1;
+  color: #4338ca;
+}

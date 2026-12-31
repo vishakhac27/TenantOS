@@ -26,31 +26,44 @@ function Login() {
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
 
-  const handleLogin = async (e) => {
-    e.preventDefault();
-    setError('');
-    setLoading(true);
+const handleLogin = async (e) => {
+  e.preventDefault();
+  setError('');
+  setLoading(true);
 
-    try {
-      const response = await apiRequest('/auth/login', {
-        method: 'POST',
-        body: JSON.stringify({ email, password, subdomain }),
-      });
+  try {
+    const companySubdomain = subdomain.trim().toLowerCase();
 
-      localStorage.setItem(
-        'tenantos_access_token',
-        response.data.accessToken
-      );
+    const response = await apiRequest('/auth/login', {
+      method: 'POST',
+      headers: {
+        'x-tenant-subdomain': companySubdomain,
+      },
+      body: JSON.stringify({
+        email: email.trim(),
+        password,
+        subdomain: companySubdomain,
+      }),
+    });
 
-      localStorage.setItem('tenantos_subdomain', subdomain);
+    localStorage.setItem(
+      'tenantos_access_token',
+      response.data.accessToken
+    );
 
-      navigate('/dashboard');
-    } catch (err) {
-      setError(err.message || 'Login failed. Please try again.');
-    } finally {
-      setLoading(false);
-    }
-  };
+    localStorage.setItem(
+      'tenantos_subdomain',
+      companySubdomain
+    );
+
+    navigate('/dashboard');
+
+  } catch (err) {
+    setError(err.message || 'Login failed. Please try again.');
+  } finally {
+    setLoading(false);
+  }
+};;
 
   return (
     <div className="login-page">

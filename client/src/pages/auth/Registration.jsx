@@ -1,21 +1,25 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import "./Auth.css";
+import "./Login.css"; // adjust to where Login.css is
+import "./Registration.css";
 
 const steps = [
   {
     title: "Your details",
     fields: [
-      { name: "name", placeholder: "Full name" },
-      { name: "email", placeholder: "Email", type: "email" },
+      { name: "name", label: "Full Name", placeholder: "Your full name" },
+      { name: "email", label: "Email Address", placeholder: "you@company.com", type: "email" },
     ],
   },
-  { title: "Your company", fields: [{ name: "company", placeholder: "Company name" }] },
+  {
+    title: "Your company",
+    fields: [{ name: "company", label: "Company Name", placeholder: "e.g. Acme Inc." }],
+  },
   {
     title: "Password",
     fields: [
-      { name: "password", placeholder: "Password (min 6)", type: "password", minLength: 6 },
-      { name: "confirm", placeholder: "Confirm password", type: "password" },
+      { name: "password", label: "Password", placeholder: "At least 6 characters", type: "password", minLength: 6 },
+      { name: "confirm", label: "Confirm Password", placeholder: "Re-enter your password", type: "password" },
     ],
   },
 ];
@@ -58,43 +62,81 @@ export default function Registration() {
   };
 
   return (
-    <div className="au">
-      <form onSubmit={handleSubmit}>
-        <h1>Create <em>account</em></h1>
+    <div className="login-page">
+      <section className="login-brand">
+        <div className="brand-content">
+          <div className="brand-logo">
+            <span className="brand-logo-icon">T</span>
+            <span>TenantOS</span>
+          </div>
 
-        <ol className="au-steps">
-          {steps.map((s, i) => (
-            <li key={s.title} className={i <= step ? "done" : ""} aria-current={i === step ? "step" : undefined}>
-              <b>{i + 1}</b>
-              {s.title}
-            </li>
-          ))}
-        </ol>
+          <div className="brand-message">
+            <span className="brand-tagline">ONE PLATFORM. EVERY TENANT.</span>
+            <h1>
+              Manage your workspace.
+              <br />
+              Simplify your business.
+            </h1>
+            <p>
+              A smarter way to manage your organization,
+              users and operations — all in one place.
+            </p>
+          </div>
 
-        {steps[step].fields.map((field) => (
-          <input
-            key={field.name}
-            {...field}
-            aria-label={field.placeholder}
-            value={data[field.name]}
-            onChange={handleChange}
-            required
-          />
-        ))}
-
-        {error && <p className="au-error" role="alert">{error}</p>}
-
-        <div className="au-nav">
-          {step > 0 && (
-            <button type="button" className="au-back" onClick={() => { setStep(step - 1); setError(""); }}>
-              Back
-            </button>
-          )}
-          <button type="submit" className="au-btn">{last ? "Register" : "Next"}</button>
+          <div className="brand-footer">© 2026 TenantOS. All rights reserved.</div>
         </div>
+      </section>
 
-        <p>Have an account? <Link to="/login">Login</Link></p>
-      </form>
+      <section className="login-form-section">
+        <div className="login-card">
+          <div className="login-heading">
+            <span className="login-welcome">GET STARTED</span>
+            <h2>Create your account</h2>
+            <p>Step {step + 1} of {steps.length}: {steps[step].title}</p>
+          </div>
+
+          <ol className="register-steps">
+            {steps.map((s, i) => (
+              <li key={s.title} className={i <= step ? "done" : ""} aria-current={i === step ? "step" : undefined}>
+                {s.title}
+              </li>
+            ))}
+          </ol>
+
+          <form onSubmit={handleSubmit}>
+            {steps[step].fields.map(({ label, ...field }) => (
+              <div className="login-field" key={field.name}>
+                <label htmlFor={field.name}>{label}</label>
+                <input
+                  {...field}
+                  id={field.name}
+                  value={data[field.name]}
+                  onChange={handleChange}
+                  required
+                />
+              </div>
+            ))}
+
+            {error && <div className="login-error" role="alert">{error}</div>}
+
+            <div className="register-nav">
+              {step > 0 && (
+                <button type="button" className="register-back" onClick={() => { setStep(step - 1); setError(""); }}>
+                  Back
+                </button>
+              )}
+              <button type="submit" className="login-submit">
+                {last ? "Register" : "Next"} <span>→</span>
+              </button>
+            </div>
+          </form>
+
+          <div className="login-bottom">
+            <span>Already have an account?</span>
+            <Link to="/login">Sign In</Link>
+          </div>
+        </div>
+      </section>
     </div>
   );
 }

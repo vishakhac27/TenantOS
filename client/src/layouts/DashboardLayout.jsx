@@ -1,5 +1,6 @@
 
-import { NavLink, Outlet, useNavigate } from 'react-router-dom';
+import { Outlet, useNavigate } from 'react-router-dom';
+import Sidebar from './Sidebar';
 import './DashboardLayout.css';
 
 function DashboardLayout() {
@@ -8,39 +9,14 @@ function DashboardLayout() {
   const handleLogout = () => {
     localStorage.removeItem('tenantos_access_token');
     localStorage.removeItem('tenantos_subdomain');
+    localStorage.removeItem('tenantos_session');
+
     navigate('/login', { replace: true });
   };
 
   return (
     <div className="dashboard-layout">
-      <aside className="dashboard-sidebar">
-        <div className="sidebar-brand">
-          <div className="sidebar-logo">T</div>
-          <span>TenantOS</span>
-        </div>
-
-        <div className="sidebar-section-title">MAIN MENU</div>
-
-        <nav className="sidebar-nav">
-          <NavLink to="/dashboard" className={({ isActive }) => isActive ? 'sidebar-link active' : 'sidebar-link'}>
-            <span>▦</span> Dashboard
-          </NavLink>
-
-          <NavLink to="/roles" className={({ isActive }) => isActive ? 'sidebar-link active' : 'sidebar-link'}>
-            <span>♙</span> Roles
-          </NavLink>
-
-          <NavLink to="/profile" className={({ isActive }) => isActive ? 'sidebar-link active' : 'sidebar-link'}>
-            <span>◉</span> My Profile
-          </NavLink>
-        </nav>
-
-        <div className="sidebar-bottom">
-          <button className="logout-button" onClick={handleLogout}>
-            <span>↪</span> Logout
-          </button>
-        </div>
-      </aside>
+      <Sidebar onLogout={handleLogout} />
 
       <main className="dashboard-main">
         <Outlet />

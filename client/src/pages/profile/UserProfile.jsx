@@ -18,18 +18,19 @@ function UserProfile() {
         setError('');
 
         const userData = await getCurrentUser();
-        setUser(userData || null);
-      } catch (err) {
-       if (
-  err.status === 401 ||
-  err.message === 'User account is unavailable'
-) {
-  localStorage.removeItem('tenantos_access_token');
-  localStorage.removeItem('tenantos_subdomain');
 
-  navigate('/login', { replace: true });
-  return;
-}
+        setUser(userData?.user || userData || null);
+      } catch (err) {
+        if (
+          err.status === 401 ||
+          err.message === 'User account is unavailable'
+        ) {
+          localStorage.removeItem('tenantos_access_token');
+          localStorage.removeItem('tenantos_subdomain');
+
+          navigate('/login', { replace: true });
+          return;
+        }
 
         setError(err.message || 'Unable to load profile.');
       } finally {
@@ -64,10 +65,11 @@ function UserProfile() {
     );
   }
 
-  // Prepare profile information
+  // User information
   const fullName = user.name || 'Name not available';
   const email = user.email || 'Email not available';
 
+  // User initials
   const initials = fullName
     .split(' ')
     .filter((part) => part.length > 0)
@@ -76,11 +78,14 @@ function UserProfile() {
     .slice(0, 2)
     .toUpperCase();
 
+  // Role information
   const roleName =
-    user.roleId && user.roleId.name
-      ? user.roleId.name
-      : 'Not assigned';
+    user.roleId?.name ||
+    user.role?.name ||
+    (typeof user.role === 'string' ? user.role : null) ||
+    'Not assigned';
 
+  // Account status
   const accountStatus = user.status || 'Not available';
 
   const statusClass =
@@ -90,9 +95,12 @@ function UserProfile() {
         ? 'status-disabled'
         : '';
 
+  // Account type
   const accountType = user.isOwner ? 'Owner' : 'Member';
 
-  const joinedDate = user.createdAt &&
+  // Joined date
+  const joinedDate =
+    user.createdAt &&
     !isNaN(new Date(user.createdAt).getTime())
       ? new Date(user.createdAt).toLocaleDateString('en-IN', {
           day: 'numeric',
@@ -106,8 +114,11 @@ function UserProfile() {
 
       {/* Page heading */}
       <div className="profile-header">
-        <h1>My Profile</h1>
-        <p>View your personal account information.</p>
+        <div>
+          <span className="profile-tag"></span>
+          <h1>My <em>Profile</em></h1>
+          <p>View your personal account information.</p>
+        </div>
       </div>
 
       {/* Main profile card */}

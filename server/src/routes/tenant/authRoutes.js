@@ -1,4 +1,3 @@
-
 import { Router } from 'express';
 
 import {
@@ -9,13 +8,24 @@ import {
 } from '../../controllers/tenant/authController.js';
 
 import authMiddleware from '../../middleware/authMiddleware.js';
-import { authLimiter } from '../middleware/rateLimiter.js';
+
+import {
+  loginIpLimiter,
+  loginAccountLimiter,
+} from '../../middleware/rateLimiters.js';
 
 const router = Router();
 
-router.post('/login', authLimiter, loginUser);
-router.post('/refresh', authLimiter, refreshSession);
-router.post('/logout', logoutUser);  
+// Login with two security limiters
+router.post(
+  '/login',
+  loginIpLimiter,
+  loginAccountLimiter,
+  loginUser
+);
+
+router.post('/refresh', loginIpLimiter, refreshSession);
+router.post('/logout', logoutUser);
 router.get('/me', authMiddleware, getMe);
 
 export default router;
