@@ -10,4 +10,5 @@ export default {
   RefreshToken: refreshTokenSchema, 
   Invitation: invitationSchema,  
   Project: projectSchema,  //(commented out for now, as user management is not yet implemented)
+  Customer: customerSchema,
 };

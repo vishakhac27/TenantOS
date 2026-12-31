@@ -9,5 +9,8 @@ router.post('/login', loginIpLimiter, loginAccountLimiter, loginUser);
 router.post('/refresh', refreshSession);
 router.post('/logout', logoutUser);
 router.get('/me', authMiddleware, getMe);
+router.patch('/me', authMiddleware, patchMe);
+router.post('/change-password', authMiddleware, postChangePassword);
+
 
 export default router;

@@ -1,5 +1,6 @@
 import { hashPassword, comparePassword } from '../../utils/passwordUtils.js';
 import { generateAccessToken, createRefreshToken, hashToken } from '../../utils/generateToken.js';
+import AppError from '../../utils/AppError.js';
 
 // Compared against when the email is unknown, so the response time does not reveal which emails exist
 const DUMMY_HASH = await hashPassword('not-a-real-password');
@@ -64,4 +65,42 @@ export async function refresh({ db, tenant, refreshToken, userAgent }) {
 export async function logout({ db, refreshToken }) {
   if (!refreshToken) return;
   await db.model('RefreshToken').deleteOne({ tokenHash: hashToken(refreshToken) });
+}
+
+export async function updateProfile({ user, name }) {
+  const trimmed = typeof name === 'string' ? name.trim() : '';
+  if (trimmed.length < 2 || trimmed.length > 60) {
+    throw new AppError(400, 'VALIDATION_ERROR', 'Please check the form', [
+      { field: 'name', message: 'Name must be 2 to 60 characters' },
+    ]);
+  }
+
+  user.name = trimmed;
+  await user.save();
+  return user;
+}
+
+export async function changePassword({ db, userId, currentPassword, newPassword }) {
+  const details = [];
+  if (!currentPassword) {
+    details.push({ field: 'currentPassword', message: 'Current password is required' });
+  }
+  if (typeof newPassword !== 'string' || newPassword.length < 8 || newPassword.length > 72) {
+    details.push({ field: 'newPassword', message: 'Password must be 8 to 72 characters' });
+  }
+  if (details.length) {
+    throw new AppError(400, 'VALIDATION_ERROR', 'Please check the form', details);
+  }
+
+  const user = await db.model('User').findById(userId).select('+passwordHash');
+  const passwordOk = await comparePassword(currentPassword, user.passwordHash);
+  if (!passwordOk) {
+    throw new AppError(401, 'INVALID_CREDENTIALS', 'Current password is incorrect');
+  }
+
+  user.passwordHash = await hashPassword(newPassword);
+  await user.save();
+
+  // Revoke all existing refresh tokens so old sessions are logged out
+  await db.model('RefreshToken').deleteMany({ userId: user._id });
 }

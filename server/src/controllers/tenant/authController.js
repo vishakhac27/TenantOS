@@ -50,6 +50,25 @@ export async function getMe(req, res) {
   });
 }
 
+export const patchMe = asyncHandler(async (req, res) => {
+  const user = await authService.updateProfile({
+    user: req.user,
+    name: req.body?.name,
+  });
+  res.json({ success: true, data: { user: userDto(user, req.role?.name) } });
+});
+
+export const postChangePassword = asyncHandler(async (req, res) => {
+  await authService.changePassword({
+    db: req.db,
+    userId: req.user._id,
+    currentPassword: req.body?.currentPassword,
+    newPassword: req.body?.newPassword,
+  });
+  res.json({ success: true, data: { message: 'Password updated' } });
+});
+
+
 export async function refreshSession(req, res) {
   try {
     const result = await refresh({
