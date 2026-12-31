@@ -1,45 +1,176 @@
-import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
-import "./Auth.css";
+// function Login() {
+//   return (
+//     <div>
+//       <h1>Login</h1>
+//       <p>Welcome to TenantOS</p>
+//     </div>
+//   );
+// }
 
-// Demo only: replace with a real backend before using real accounts
-const admin = { name: "Admin", email: "admin@tenantos.com", password: "admin123", role: "admin" };
+// export default Login;
 
-export default function Login() {
+
+
+import { useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import { apiRequest } from '../../services/api';
+import './Login.css';
+
+function Login() {
   const navigate = useNavigate();
-  const [role, setRole] = useState("user");
-  const [error, setError] = useState("");
 
-  const handleSubmit = (e) => {
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [subdomain, setSubdomain] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
+  const [error, setError] = useState('');
+  const [loading, setLoading] = useState(false);
+
+  const handleLogin = async (e) => {
     e.preventDefault();
-    const data = new FormData(e.target);
-    const email = data.get("email").trim().toLowerCase();
-    const users = JSON.parse(localStorage.getItem("tenantos_users") || "[]");
-    const found = [admin, ...users].find(
-      (u) => u.email === email && u.password === data.get("password") && u.role === role
-    );
-    if (!found) return setError("Wrong email, password or account type.");
-    localStorage.setItem("tenantos_session", JSON.stringify({ name: found.name, email, role }));
-    navigate("/dashboard");
+    setError('');
+    setLoading(true);
+
+    try {
+      const response = await apiRequest('/auth/login', {
+        method: 'POST',
+        body: JSON.stringify({ email, password, subdomain }),
+      });
+
+      localStorage.setItem(
+        'tenantos_access_token',
+        response.data.accessToken
+      );
+
+      localStorage.setItem('tenantos_subdomain', subdomain);
+
+      navigate('/dashboard');
+    } catch (err) {
+      setError(err.message || 'Login failed. Please try again.');
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
-    <div className="au">
-      <form onSubmit={handleSubmit}>
-        <h1>Welcome <em>back!!</em></h1>
-        <div className="au-tabs">
-          {["user", "admin"].map((r) => (
-            <button type="button" key={r} className={role === r ? "on" : ""} onClick={() => { setRole(r); setError(""); }}>
-              {r === "admin" ? "Admin" : "User"}
-            </button>
-          ))}
+    <div className="login-page">
+
+      {/* Left branding section */}
+      <section className="login-brand">
+        <div className="brand-content">
+          <div className="brand-logo">
+            <span className="brand-logo-icon">T</span>
+            <span>TenantOS</span>
+          </div>
+
+          <div className="brand-message">
+            <span className="brand-tagline">ONE PLATFORM. EVERY TENANT.</span>
+
+            <h1>
+              Manage your workspace.
+              <br />
+              Simplify your business.
+            </h1>
+
+            <p>
+              A smarter way to manage your organization,
+              users and operations — all in one place.
+            </p>
+          </div>
+
+          <div className="brand-footer">
+            © 2026 TenantOS. All rights reserved.
+          </div>
         </div>
-        <input name="email" type="email" placeholder="Email" aria-label="Email" required />
-        <input name="password" type="password" placeholder="Password" aria-label="Password" required />
-        {error && <p className="au-error" role="alert">{error}</p>}
-        <button className="au-btn">Login</button>
-        <p>New here? <Link to="/register">Create an account</Link></p>
-      </form>
+      </section>
+
+      {/* Right login section */}
+      <section className="login-form-section">
+        <div className="login-card">
+
+          <div className="login-heading">
+            <span className="login-welcome">WELCOME BACK</span>
+            <h2>Sign in to your account</h2>
+            <p>Enter your details to access your workspace.</p>
+          </div>
+
+          <form onSubmit={handleLogin}>
+
+            <div className="login-field">
+              <label htmlFor="email">Email Address</label>
+              <input
+                id="email"
+                type="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="you@company.com"
+                required
+              />
+            </div>
+
+            <div className="login-field">
+              <label htmlFor="password">Password</label>
+
+              <div className="password-wrapper">
+                <input
+                  id="password"
+                  type={showPassword ? 'text' : 'password'}
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="Enter your password"
+                  required
+                />
+
+                <button
+                  type="button"
+                  className="password-toggle"
+                  onClick={() => setShowPassword(!showPassword)}
+                >
+                  {showPassword ? 'Hide' : 'Show'}
+                </button>
+              </div>
+            </div>
+
+            <div className="login-field">
+              <label htmlFor="subdomain">Company Subdomain</label>
+              <input
+                id="subdomain"
+                type="text"
+                value={subdomain}
+                onChange={(e) => setSubdomain(e.target.value)}
+                placeholder="e.g. acme"
+                required
+              />
+              <small>Enter your organization's workspace address.</small>
+            </div>
+
+            {error && (
+              <div className="login-error">
+                {error}
+              </div>
+            )}
+
+            <button
+              type="submit"
+              className="login-submit"
+              disabled={loading}
+            >
+              {loading ? 'Signing in...' : 'Sign In'}
+              {!loading && <span>→</span>}
+            </button>
+
+          </form>
+
+          <div className="login-bottom">
+            <span>New to TenantOS?</span>
+            <Link to="/register">Get Started</Link>
+          </div>
+
+        </div>
+      </section>
+
     </div>
   );
 }
+
+export default Login;
