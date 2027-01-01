@@ -6,6 +6,10 @@ import cookieParser from "cookie-parser";
 import tenantRoutes from "./routes/platform/tenantRoutes.js";
 import tenantMiddleware from './middleware/tenantMiddleware.js';
 import authRoutes from './routes/tenant/authRoutes.js';
+import dashboardRoutes from './routes/tenant/dashboardRoutes.js';
+import userRoutes from './routes/tenant/userRoutes.js';
+import authMiddleware from './middleware/authMiddleware.js';
+import roleRoutes from "./routes/tenant/roleRoutes.js";
 
 const app = express();
 
@@ -32,7 +36,21 @@ app.get("/health", (req, res) => {
 
 // API routes
 app.use("/api/v1/tenants", tenantRoutes);
+
 app.use('/api/v1/auth', tenantMiddleware, authRoutes);
+app.use('/api/v1/dashboard', dashboardRoutes);
+app.use(
+  '/api/v1/users',
+  tenantMiddleware,
+  authMiddleware,
+  userRoutes
+);
+app.use(
+  "/api/v1/roles",
+  tenantMiddleware,
+  authMiddleware,
+  roleRoutes
+);
 
 app.get('/api/v1/whoami', tenantMiddleware, (req, res) => {
   res.json({ success: true, data: { tenant: req.tenant, database: req.db.name, models: Object.keys(req.db.models) } });

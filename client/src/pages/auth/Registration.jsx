@@ -1,65 +1,130 @@
+
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import "./Login.css"; // adjust to where Login.css is
+import { apiRequest } from "../../services/api";
+import "./Login.css";
 import "./Registration.css";
 
-const steps = [
-  {
-    title: "Your details",
-    fields: [
-      { name: "name", label: "Full Name", placeholder: "Your full name" },
-      { name: "email", label: "Email Address", placeholder: "you@company.com", type: "email" },
-    ],
-  },
-  {
-    title: "Your company",
-    fields: [{ name: "company", label: "Company Name", placeholder: "e.g. Acme Inc." }],
-  },
-  {
-    title: "Password",
-    fields: [
-      { name: "password", label: "Password", placeholder: "At least 6 characters", type: "password", minLength: 6 },
-      { name: "confirm", label: "Confirm Password", placeholder: "Re-enter your password", type: "password" },
-    ],
-  },
-];
+const REGISTER_URL = "/tenants";
 
-const getUsers = () => JSON.parse(localStorage.getItem("tenantos_users") || "[]");
-const isTaken = (email) => email === "admin@tenantos.com" || getUsers().some((u) => u.email === email);
+const STEPS = ["Your details", "Your company", "Password"];
 
 export default function Registration() {
   const navigate = useNavigate();
-  const [step, setStep] = useState(0);
-  const [data, setData] = useState({ name: "", email: "", company: "", password: "", confirm: "" });
-  const [error, setError] = useState("");
 
-  const last = step === steps.length - 1;
+  const [form, setForm] = useState({
+    name: "",
+    email: "",
+    companyName: "",
+    subdomain: "",
+    password: "",
+    confirm: "",
+  });
+
+  const [show, setShow] = useState(false);
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [step, setStep] = useState(0);
 
   const handleChange = (e) => {
-    setData({ ...data, [e.target.name]: e.target.value });
+    const { name, value } = e.target;
+
+    setForm({
+      ...form,
+      [name]:
+        name === "subdomain"
+          ? value.toLowerCase().replace(/[^a-z0-9-]/g, "")
+          : value,
+    });
+
     setError("");
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    const email = data.email.trim().toLowerCase();
 
-    if (step === 0 && !data.name.trim()) return setError("Please enter your name.");
-    if (step === 0 && isTaken(email)) return setError("This email is already registered.");
-    if (step === 1 && !data.company.trim()) return setError("Please enter your company name.");
-    if (!last) return setStep(step + 1);
+    if (step === 0) {
+      if (!form.name.trim()) {
+        return setError("Please enter your name.");
+      }
 
-    if (data.password !== data.confirm) return setError("Passwords do not match.");
-    const user = {
-      name: data.name.trim(),
-      email,
-      company: data.company.trim(),
-      password: data.password,
-      role: "user",
-    };
-    localStorage.setItem("tenantos_users", JSON.stringify([...getUsers(), user]));
-    navigate("/login");
+      if (!form.email.trim()) {
+        return setError("Please enter your email.");
+      }
+
+      return setStep(1);
+    }
+
+    if (step === 1) {
+      if (!form.companyName.trim()) {
+        return setError("Please enter your company name.");
+      }
+
+      if (
+        !/^[a-z0-9][a-z0-9-]{1,28}[a-z0-9]$/.test(form.subdomain)
+      ) {
+        return setError(
+          "Subdomain must be 3-30 characters using lowercase letters, numbers or hyphens."
+        );
+      }
+
+      return setStep(2);
+    }
+
+    if (form.password.length < 8) {
+      return setError("Password must contain at least 8 characters.");
+    }
+
+    if (form.password.length > 72) {
+      return setError("Password cannot exceed 72 characters.");
+    }
+
+    if (form.password !== form.confirm) {
+      return setError("Passwords do not match.");
+    }
+
+    setLoading(true);
+
+    try {
+      await apiRequest(REGISTER_URL, {
+        method: "POST",
+        body: JSON.stringify({
+          name: form.companyName.trim(),
+          subdomain: form.subdomain.trim().toLowerCase(),
+
+          profile: {
+            contactEmail: form.email.trim().toLowerCase(),
+          },
+
+          admin: {
+            name: form.name.trim(),
+            email: form.email.trim().toLowerCase(),
+            password: form.password,
+          },
+        }),
+      });
+
+      navigate("/login");
+    } catch (err) {
+      setError(err.message || "Registration failed. Please try again.");
+    } finally {
+      setLoading(false);
+    }
   };
+
+  const field = (name, label, props) => (
+    <div className="login-field">
+      <label htmlFor={name}>{label}</label>
+      <input
+        id={name}
+        name={name}
+        value={form[name]}
+        onChange={handleChange}
+        required
+        {...props}
+      />
+    </div>
+  );
 
   return (
     <div className="login-page">
@@ -71,19 +136,20 @@ export default function Registration() {
           </div>
 
           <div className="brand-message">
-            <span className="brand-tagline">ONE PLATFORM. EVERY TENANT.</span>
+            <span className="brand-tagline">
+              ONE PLATFORM. EVERY TENANT.
+            </span>
+
             <h1>
               Manage your workspace.
               <br />
               Simplify your business.
             </h1>
-            <p>
-              A smarter way to manage your organization,
-              users and operations — all in one place.
-            </p>
           </div>
 
-          <div className="brand-footer">© 2026 TenantOS. All rights reserved.</div>
+          <div className="brand-footer">
+            © 2026 TenantOS. All rights reserved.
+          </div>
         </div>
       </section>
 
@@ -92,41 +158,102 @@ export default function Registration() {
           <div className="login-heading">
             <span className="login-welcome">GET STARTED</span>
             <h2>Create your account</h2>
-            <p>Step {step + 1} of {steps.length}: {steps[step].title}</p>
+            <p>
+              Step {step + 1} of {STEPS.length}: {STEPS[step]}
+            </p>
           </div>
 
           <ol className="register-steps">
-            {steps.map((s, i) => (
-              <li key={s.title} className={i <= step ? "done" : ""} aria-current={i === step ? "step" : undefined}>
-                {s.title}
+            {STEPS.map((title, i) => (
+              <li key={title} className={i <= step ? "done" : ""}>
+                {title}
               </li>
             ))}
           </ol>
 
           <form onSubmit={handleSubmit}>
-            {steps[step].fields.map(({ label, ...field }) => (
-              <div className="login-field" key={field.name}>
-                <label htmlFor={field.name}>{label}</label>
-                <input
-                  {...field}
-                  id={field.name}
-                  value={data[field.name]}
-                  onChange={handleChange}
-                  required
-                />
-              </div>
-            ))}
+            {step === 0 && (
+              <>
+                {field("name", "Full Name", {
+                  placeholder: "Your full name",
+                })}
 
-            {error && <div className="login-error" role="alert">{error}</div>}
+                {field("email", "Email Address", {
+                  type: "email",
+                  placeholder: "you@company.com",
+                })}
+              </>
+            )}
+
+            {step === 1 && (
+              <>
+                {field("companyName", "Company Name", {
+                  placeholder: "e.g. ABC Technologies",
+                })}
+
+                {field("subdomain", "Company Subdomain", {
+                  placeholder: "e.g. abc",
+                  minLength: 3,
+                  maxLength: 30,
+                })}
+              </>
+            )}
+
+            {step === 2 && (
+              <>
+                {field("password", "Password", {
+                  type: show ? "text" : "password",
+                  minLength: 8,
+                  maxLength: 72,
+                  placeholder: "At least 8 characters",
+                })}
+
+                {field("confirm", "Confirm Password", {
+                  type: show ? "text" : "password",
+                  placeholder: "Re-enter your password",
+                })}
+
+                <label>
+                  <input
+                    type="checkbox"
+                    checked={show}
+                    onChange={() => setShow(!show)}
+                  />{" "}
+                  Show password
+                </label>
+              </>
+            )}
+
+            {error && (
+              <div className="login-error" role="alert">
+                {error}
+              </div>
+            )}
 
             <div className="register-nav">
               {step > 0 && (
-                <button type="button" className="register-back" onClick={() => { setStep(step - 1); setError(""); }}>
+                <button
+                  type="button"
+                  className="register-back"
+                  onClick={() => {
+                    setStep(step - 1);
+                    setError("");
+                  }}
+                >
                   Back
                 </button>
               )}
-              <button type="submit" className="login-submit">
-                {last ? "Register" : "Next"} <span>→</span>
+
+              <button
+                type="submit"
+                className="login-submit"
+                disabled={loading}
+              >
+                {loading
+                  ? "Creating account..."
+                  : step < STEPS.length - 1
+                    ? "Next"
+                    : "Register"}
               </button>
             </div>
           </form>

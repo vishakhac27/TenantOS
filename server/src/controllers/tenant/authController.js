@@ -38,15 +38,34 @@ export async function loginUser(req, res) {
   }
 }
 
+
 export async function getMe(req, res) {
   try {
-    const role = await req.db.model('Role').findById(req.user.roleId).select('name permissions').lean();
-    return res.json({ success: true, data: { user: req.user, role: req.role } });
+    const role = await req.db
+      .model('Role')
+      .findById(req.user.roleId)
+      .select('name permissions')
+      .lean();
+
+    return res.json({
+      success: true,
+      data: {
+        user: req.user,
+        role: role || null,
+      },
+    });
   } catch (err) {
     console.error(err);
-    return res.status(500).json({ success: false, error: { code: 'INTERNAL', message: 'Something went wrong' } });
+    return res.status(500).json({
+      success: false,
+      error: {
+        code: 'INTERNAL',
+        message: 'Something went wrong',
+      },
+    });
   }
 }
+
 
 export async function refreshSession(req, res) {
   try {

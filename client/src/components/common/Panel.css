@@ -1,0 +1,6 @@
+.pn-body { margin-top: 22px; }
+.pn-btn { padding: 11px 18px; border: 0; border-radius: 8px; background: #4f32d1; color: #fff; font: 600 13px "Plus Jakarta Sans", system-ui, sans-serif; cursor: pointer; }
+.pn-link { padding: 5px 8px; border: 0; background: none; color: #4f32d1; font-family: inherit; font-weight: 600; cursor: pointer; }
+.pn-form { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px; margin-bottom: 12px; }
+.pn-form label { display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600; }
+.pn-form input, .pn-form select { min-width: 200px; min-height: 40px; padding: 8px 12px; border: 1px solid #e8e6f3; border-radius: 8px; font-family: inherit; }

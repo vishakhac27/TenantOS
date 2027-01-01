@@ -2,10 +2,41 @@
 import { NavLink } from "react-router-dom";
 import "./Sidebar.css";
 
+const menus = {
+  superadmin: [
+    "▦:Dashboard:/dashboard",
+    "▣:Tenants:/super/tenants",
+    "◈:Plans:/super/plans",
+    "↻:Subscriptions:/super/subscriptions",
+    "₹:Billing:/super/billing",
+    "⚙:Settings:/super/settings",
+  ],
+
+  admin: [
+    "▦:Dashboard:/dashboard",
+    "♙:Users:/users",
+    "⬡:Roles:/roles",
+    "◐:Branding:/branding",
+    "₹:Billing:/billing",
+    "⚙:Settings:/company-settings",
+    "◉:My Profile:/profile",
+  ],
+
+  member: [
+    "▦:Dashboard:/dashboard",
+    "◉:My Profile:/profile",
+    "♙:Team:/team",
+    "✉:Notifications:/notifications",
+    "⚙:Settings:/settings",
+  ],
+};
+
 export default function Sidebar({ onLogout }) {
   const user = JSON.parse(
-    localStorage.getItem("tenantos_session") || "null"
+    localStorage.getItem("tenantos_session") || "{}"
   );
+
+  const role = (user.role || "").toLowerCase().replace(/\s+/g, "");
 
   return (
     <aside className="dashboard-sidebar">
@@ -17,34 +48,20 @@ export default function Sidebar({ onLogout }) {
       <p className="sidebar-section-title">MAIN MENU</p>
 
       <nav className="sidebar-nav">
-        <NavLink
-          to="/dashboard"
-          className={({ isActive }) =>
-            isActive ? "sidebar-link active" : "sidebar-link"
-          }
-        >
-          <span>▦</span> Dashboard
-        </NavLink>
+        {(menus[role] || []).map((item) => {
+          const [icon, label, to] = item.split(":");
 
-        {user?.role === "admin" && (
-          <NavLink
-            to="/roles"
-            className={({ isActive }) =>
-              isActive ? "sidebar-link active" : "sidebar-link"
-            }
-          >
-            <span>⬡</span> Roles
-          </NavLink>
-        )}
-
-        <NavLink
-          to="/profile"
-          className={({ isActive }) =>
-            isActive ? "sidebar-link active" : "sidebar-link"
-          }
-        >
-          <span>◉</span> My Profile
-        </NavLink>
+          return (
+            <NavLink
+              key={to}
+              to={to}
+              className="sidebar-link"
+            >
+              <span>{icon}</span>
+              {label}
+            </NavLink>
+          );
+        })}
       </nav>
 
       <div className="sidebar-bottom">
@@ -53,7 +70,7 @@ export default function Sidebar({ onLogout }) {
           className="logout-button"
           onClick={onLogout}
         >
-          <span>⏻</span> Log out
+          Log out
         </button>
       </div>
     </aside>

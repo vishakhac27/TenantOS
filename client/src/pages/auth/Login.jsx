@@ -1,15 +1,3 @@
-// function Login() {
-//   return (
-//     <div>
-//       <h1>Login</h1>
-//       <p>Welcome to TenantOS</p>
-//     </div>
-//   );
-// }
-
-// export default Login;
-
-
 
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
@@ -26,44 +14,63 @@ function Login() {
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
 
-const handleLogin = async (e) => {
-  e.preventDefault();
-  setError('');
-  setLoading(true);
+  const handleLogin = async (e) => {
+    e.preventDefault();
+    setError('');
+    setLoading(true);
 
-  try {
-    const companySubdomain = subdomain.trim().toLowerCase();
+    try {
+      const companySubdomain = subdomain.trim().toLowerCase();
 
-    const response = await apiRequest('/auth/login', {
-      method: 'POST',
-      headers: {
-        'x-tenant-subdomain': companySubdomain,
-      },
-      body: JSON.stringify({
-        email: email.trim(),
-        password,
-        subdomain: companySubdomain,
-      }),
-    });
+      const response = await apiRequest('/auth/login', {
+        method: 'POST',
+        headers: {
+          'x-tenant-subdomain': companySubdomain,
+        },
+        body: JSON.stringify({
+          email: email.trim(),
+          password,
+          subdomain: companySubdomain,
+        }),
+      });
 
-    localStorage.setItem(
-      'tenantos_access_token',
-      response.data.accessToken
-    );
+      const { accessToken, user, role } = response.data;
 
-    localStorage.setItem(
-      'tenantos_subdomain',
-      companySubdomain
-    );
+      // Save access token
+      localStorage.setItem(
+        'tenantos_access_token',
+        accessToken
+      );
 
-    navigate('/dashboard');
+      // Save company subdomain
+      localStorage.setItem(
+        'tenantos_subdomain',
+        companySubdomain
+      );
 
-  } catch (err) {
-    setError(err.message || 'Login failed. Please try again.');
-  } finally {
-    setLoading(false);
-  }
-};;
+      // Normalize role name
+const roleName = (role?.name || 'Member')
+  .toLowerCase()
+  .replace(/\s+/g, '');
+
+// Save logged-in user details
+localStorage.setItem(
+  'tenantos_session',
+  JSON.stringify({
+    ...user,
+    role: roleName,
+    permissions: role?.permissions || [],
+  })
+);
+
+      navigate('/dashboard');
+
+    } catch (err) {
+      setError(err.message || 'Login failed. Please try again.');
+    } finally {
+      setLoading(false);
+    }
+  };
 
   return (
     <div className="login-page">

@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import "./CreateRole.css";
-import { ALL_PERMISSIONS, DEFAULT_ROLES } from "../../../../server/src/config/permissions";
+import { ALL_PERMISSIONS, DEFAULT_ROLES } from "../../../../../server/src/config/permissions";
 
 const permissionGroups = [...new Set(ALL_PERMISSIONS.map((p) => p.split(":")[0]))].map((key) => ({
   category: key[0].toUpperCase() + key.slice(1),

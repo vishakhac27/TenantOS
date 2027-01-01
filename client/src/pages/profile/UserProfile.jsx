@@ -12,31 +12,35 @@ function UserProfile() {
   const navigate = useNavigate();
 
   useEffect(() => {
-    const fetchProfile = async () => {
-      try {
-        setLoading(true);
-        setError('');
+    
+const fetchProfile = async () => {
+  try {
+    setLoading(true);
+    setError('');
 
-        const userData = await getCurrentUser();
+    const userData = await getCurrentUser();
 
-        setUser(userData?.user || userData || null);
-      } catch (err) {
-        if (
-          err.status === 401 ||
-          err.message === 'User account is unavailable'
-        ) {
-          localStorage.removeItem('tenantos_access_token');
-          localStorage.removeItem('tenantos_subdomain');
+    setUser(userData);
 
-          navigate('/login', { replace: true });
-          return;
-        }
+  } catch (err) {
+    if (
+      err.status === 401 ||
+      err.message === 'User account is unavailable'
+    ) {
+      localStorage.removeItem('tenantos_access_token');
+      localStorage.removeItem('tenantos_subdomain');
+      localStorage.removeItem('tenantos_session');
 
-        setError(err.message || 'Unable to load profile.');
-      } finally {
-        setLoading(false);
-      }
-    };
+      navigate('/login', { replace: true });
+      return;
+    }
+
+    setError(err.message || 'Unable to load profile.');
+  } finally {
+    setLoading(false);
+  }
+};
+
 
     fetchProfile();
   }, [navigate]);
