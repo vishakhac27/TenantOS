@@ -1,7 +1,9 @@
 import Tenant from '../../models/master/Tenant.js';
+import Subscription from '../../models/master/Subscription.js';
 import { getTenantDb } from '../../multitenancy/tenantConnection.js';
 import { DEFAULT_ROLES } from '../../config/permissions.js';
 import { hashPassword } from '../../utils/passwordUtils.js';
+import { createInitialSubscription } from './billingService.js';
 
 export async function registerCompany({ name, subdomain, profile, admin }) {
   // 1. Save the company record. The unique index rejects a subdomain that is taken.
@@ -30,10 +32,14 @@ export async function registerCompany({ name, subdomain, profile, admin }) {
       isOwner: true,
     });
 
+    // 5. The subscription on the default plan
+    await createInitialSubscription(tenant);
+
     return { tenant, admin: user };
   } catch (err) {
     // Rollback: leave nothing half-created
     await db?.dropDatabase().catch(() => {});
+    await Subscription.deleteOne({ tenantId: tenant._id }).catch(() => {});
     await Tenant.deleteOne({ _id: tenant._id }).catch(() => {});
     throw err;
   }

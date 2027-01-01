@@ -10,12 +10,15 @@ await connectMasterDb();
 const tenants = await Tenant.find().select('dbName subdomain').lean();
 
 for (const tenant of tenants) {
-  const db = getTenantDb(tenant);
-  const result = await db.model('Role').updateOne(
-    { name: 'Admin', isSystem: true },
-    { $addToSet: { permissions: { $each: ALL_PERMISSIONS } } }
-  );
-  console.log(tenant.subdomain, result.modifiedCount ? 'updated' : 'no change');
+  const Role = getTenantDb(tenant).model('Role');
+
+  // 1. Remove permissions that do not exist any more
+  const cleaned = await Role.updateMany({}, { $pull: { permissions: { $nin: ALL_PERMISSIONS } } });
+
+  // 2. The Admin role always has every permission
+  const admin = await Role.updateOne({ name: 'Admin', isSystem: true }, { $set: { permissions: ALL_PERMISSIONS } });
+
+  console.log(tenant.subdomain, `roles cleaned: ${cleaned.modifiedCount}, admin updated: ${admin.modifiedCount}`);
 }
 
 await mongoose.disconnect();

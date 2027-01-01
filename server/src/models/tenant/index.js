@@ -6,9 +6,8 @@ import projectSchema from './project.schema.js';
 
 export default {
   Role: roleSchema,
-  User: userSchema,   
-  RefreshToken: refreshTokenSchema, 
-  Invitation: invitationSchema,  
-  Project: projectSchema,  //(commented out for now, as user management is not yet implemented)
-  Customer: customerSchema,
+  User: userSchema,
+  RefreshToken: refreshTokenSchema,
+  Invitation: invitationSchema,
+  Project: projectSchema,
 };
