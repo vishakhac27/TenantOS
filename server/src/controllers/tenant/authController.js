@@ -1,104 +1,75 @@
-import { login, refresh, logout } from '../../services/tenant/authService.js';
+import asyncHandler from '../../utils/asyncHandler.js';
+import AppError from '../../utils/AppError.js';
+import { toUserDto, toRoleBrief } from '../../utils/dto.js';
+import * as authService from '../../services/tenant/authService.js';
 import { REFRESH_COOKIE, refreshCookieOptions, refreshCookieClearOptions } from '../../utils/authCookie.js';
 
-export async function loginUser(req, res) {
+export const loginUser = asyncHandler(async (req, res) => {
   const { email, password } = req.body ?? {};
 
   if (typeof email !== 'string' || typeof password !== 'string' || !email.trim() || !password) {
-    return res.status(400).json({
-      success: false,
-      error: { code: 'VALIDATION_ERROR', message: 'Email and password are required' },
-    });
+    throw new AppError(400, 'VALIDATION_ERROR', 'Email and password are required');
   }
 
-  try {
-    const result = await login({
-      db: req.db,
-      tenant: req.tenant,
-      email: email.trim().toLowerCase(),
-      password,
-      userAgent: req.get('user-agent') || '',
-    });
+  const result = await authService.login({
+    db: req.db,
+    tenant: req.tenant,
+    email: email.trim().toLowerCase(),
+    password,
+    userAgent: req.get('user-agent') || '',
+  });
+  if (!result) throw new AppError(401, 'INVALID_CREDENTIALS', 'Invalid credentials');
 
-    if (!result) {
-      return res.status(401).json({
-        success: false,
-        error: { code: 'INVALID_CREDENTIALS', message: 'Invalid credentials' },
-      });
-    }
+  res.cookie(REFRESH_COOKIE, result.refreshToken, refreshCookieOptions(result.expiresAt));
+  res.json({
+    success: true,
+    data: {
+      accessToken: result.accessToken,
+      user: toUserDto(result.user, result.role.name),
+      role: toRoleBrief(result.role),
+    },
+  });
+});
 
-    res.cookie(REFRESH_COOKIE, result.refreshToken, refreshCookieOptions(result.expiresAt));
-    return res.json({
-      success: true,
-      data: { accessToken: result.accessToken, user: result.user, role: result.role },
-    });
-  } catch (err) {
-    console.error(err);
-    return res.status(500).json({ success: false, error: { code: 'INTERNAL', message: 'Something went wrong' } });
-  }
-}
+export const refreshSession = asyncHandler(async (req, res) => {
+  const result = await authService.refresh({
+    db: req.db,
+    tenant: req.tenant,
+    refreshToken: req.cookies?.[REFRESH_COOKIE],
+    userAgent: req.get('user-agent') || '',
+  });
 
-
-export async function getMe(req, res) {
-  try {
-    const role = await req.db
-      .model('Role')
-      .findById(req.user.roleId)
-      .select('name permissions')
-      .lean();
-
-    return res.json({
-      success: true,
-      data: {
-        user: req.user,
-        role: role || null,
-      },
-    });
-  } catch (err) {
-    console.error(err);
-    return res.status(500).json({
-      success: false,
-      error: {
-        code: 'INTERNAL',
-        message: 'Something went wrong',
-      },
-    });
-  }
-}
-
-
-export async function refreshSession(req, res) {
-  try {
-    const result = await refresh({
-      db: req.db,
-      tenant: req.tenant,
-      refreshToken: req.cookies?.[REFRESH_COOKIE],
-      userAgent: req.get('user-agent') || '',
-    });
-
-    if (!result) {
-      res.clearCookie(REFRESH_COOKIE, refreshCookieClearOptions);
-      return res.status(401).json({
-        success: false,
-        error: { code: 'INVALID_REFRESH_TOKEN', message: 'Please log in again' },
-      });
-    }
-
-    res.cookie(REFRESH_COOKIE, result.refreshToken, refreshCookieOptions(result.expiresAt));
-    return res.json({ success: true, data: { accessToken: result.accessToken } });
-  } catch (err) {
-    console.error(err);
-    return res.status(500).json({ success: false, error: { code: 'INTERNAL', message: 'Something went wrong' } });
-  }
-}
-
-export async function logoutUser(req, res) {
-  try {
-    await logout({ db: req.db, refreshToken: req.cookies?.[REFRESH_COOKIE] });
+  if (!result) {
     res.clearCookie(REFRESH_COOKIE, refreshCookieClearOptions);
-    return res.json({ success: true, data: { message: 'Logged out' } });
-  } catch (err) {
-    console.error(err);
-    return res.status(500).json({ success: false, error: { code: 'INTERNAL', message: 'Something went wrong' } });
+    throw new AppError(401, 'INVALID_REFRESH_TOKEN', 'Please log in again');
   }
-}
+
+  res.cookie(REFRESH_COOKIE, result.refreshToken, refreshCookieOptions(result.expiresAt));
+  res.json({ success: true, data: { accessToken: result.accessToken } });
+});
+
+export const logoutUser = asyncHandler(async (req, res) => {
+  await authService.logout({ db: req.db, refreshToken: req.cookies?.[REFRESH_COOKIE] });
+  res.clearCookie(REFRESH_COOKIE, refreshCookieClearOptions);
+  res.json({ success: true, data: { message: 'Logged out' } });
+});
+
+export const getMe = asyncHandler(async (req, res) => {
+  res.json({ success: true, data: { user: toUserDto(req.user, req.role.name), role: toRoleBrief(req.role) } });
+});
+
+export const patchMe = asyncHandler(async (req, res) => {
+  const user = await authService.updateProfile({ user: req.user, name: req.body?.name });
+  res.json({ success: true, data: { user: toUserDto(user, req.role.name) } });
+});
+
+export const postChangePassword = asyncHandler(async (req, res) => {
+  await authService.changePassword({
+    db: req.db,
+    userId: req.user._id,
+    currentPassword: req.body?.currentPassword,
+    newPassword: req.body?.newPassword,
+  });
+  res.clearCookie(REFRESH_COOKIE, refreshCookieClearOptions); // the old session is over
+  res.json({ success: true, data: { message: 'Password updated. Please log in again.' } });
+});

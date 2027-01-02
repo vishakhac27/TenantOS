@@ -1,5 +1,6 @@
 import mongoose from 'mongoose';
 import AppError from '../../utils/AppError.js';
+import { toUserDto } from '../../utils/dto.js';
 
 const STATUSES = ['active', 'disabled'];
 
@@ -12,16 +13,7 @@ async function roleNames(db) {
   return new Map(roles.map((role) => [String(role._id), role.name]));
 }
 
-const toDto = (user, names) => ({
-  id: user._id,
-  name: user.name,
-  email: user.email,
-  roleId: user.roleId,
-  roleName: names.get(String(user.roleId)) ?? '',
-  isOwner: user.isOwner,
-  status: user.status,
-  createdAt: user.createdAt,
-});
+const toDto = (user, names) => toUserDto(user, names.get(String(user.roleId)) ?? '');
 
 async function findUser(db, id) {
   const user = mongoose.isValidObjectId(id) ? await db.model('User').findById(id) : null;

@@ -1,3 +1,4 @@
+import AppError from '../../utils/AppError.js';
 import { hashPassword, comparePassword } from '../../utils/passwordUtils.js';
 import { generateAccessToken, createRefreshToken, hashToken } from '../../utils/generateToken.js';
 
@@ -11,7 +12,7 @@ const refreshDays = () => Number(process.env.REFRESH_TOKEN_DAYS) || 7;
 
 // Creates a new access token and a new refresh token, and saves the refresh token's hash
 async function issueTokens({ db, tenant, user, userAgent }) {
-  const accessToken = generateAccessToken(user._id, tenant._id);
+  const accessToken = generateAccessToken({ userId: user._id, tenantId: tenant._id });
 
   const { token: refreshToken, tokenHash } = createRefreshToken();
   const expiresAt = new Date(Date.now() + refreshDays() * 24 * 60 * 60 * 1000);
@@ -28,7 +29,9 @@ export async function login({ db, tenant, email, password, userAgent }) {
   if (!user || user.status !== 'active' || !passwordOk) return null;
 
   const tokens = await issueTokens({ db, tenant, user, userAgent });
-  const role = await db.model('Role').findById(user.roleId).select('name permissions').lean();
+  const role =
+    (await db.model('Role').findById(user.roleId).select('name permissions').lean()) ??
+    { name: '', permissions: [] };
 
   return { user, role, ...tokens };
 }
@@ -63,4 +66,45 @@ export async function refresh({ db, tenant, refreshToken, userAgent }) {
 export async function logout({ db, refreshToken }) {
   if (!refreshToken) return;
   await db.model('RefreshToken').deleteOne({ tokenHash: hashToken(refreshToken) });
+}
+
+// The logged-in user changes their own name. Nothing else can be changed here.
+export async function updateProfile({ user, name }) {
+  const trimmed = typeof name === 'string' ? name.trim() : '';
+  if (trimmed.length < 2 || trimmed.length > 60) {
+    throw new AppError(400, 'VALIDATION_ERROR', 'Please check the form', [
+      { field: 'name', message: 'Name must be 2 to 60 characters' },
+    ]);
+  }
+
+  user.name = trimmed;
+  await user.save();
+  return user;
+}
+
+export async function changePassword({ db, userId, currentPassword, newPassword }) {
+  const details = [];
+  if (typeof currentPassword !== 'string' || !currentPassword) {
+    details.push({ field: 'currentPassword', message: 'Current password is required' });
+  }
+  if (typeof newPassword !== 'string' || newPassword.length < 8 || newPassword.length > 72) {
+    details.push({ field: 'newPassword', message: 'Password must be 8 to 72 characters' });
+  } else if (newPassword === currentPassword) {
+    details.push({ field: 'newPassword', message: 'The new password must be different' });
+  }
+  if (details.length) throw new AppError(400, 'VALIDATION_ERROR', 'Please check the form', details);
+
+  const user = await db.model('User').findById(userId).select('+passwordHash');
+  if (!(await comparePassword(currentPassword, user.passwordHash))) {
+    // 400 with a field, not 401: a 401 would look like an expired session to the frontend
+    throw new AppError(400, 'VALIDATION_ERROR', 'Please check the form', [
+      { field: 'currentPassword', message: 'Current password is incorrect' },
+    ]);
+  }
+
+  user.passwordHash = await hashPassword(newPassword);
+  await user.save();
+
+  // Revoke all refresh tokens, so every old session is logged out
+  await db.model('RefreshToken').deleteMany({ userId: user._id });
 }

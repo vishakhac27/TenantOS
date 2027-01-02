@@ -1,8 +1,8 @@
-import mongoose from "mongoose";
+import mongoose from 'mongoose';
 import {
-  SUBDOMAIN_PATTERN, RESERVED_SUBDOMAINS, COMPANY_NAME, COMPANY_SIZES,
-  PLANS, TENANT_STATUSES, dbNameFor,
-} from "../../config/tenantRules.js";
+  SUBDOMAIN_PATTERN, RESERVED_SUBDOMAINS, COMPANY_NAME, COMPANY_SIZES, TENANT_STATUSES, dbNameFor,
+} from '../../config/tenantRules.js';
+import { DEFAULT_PLAN_CODE } from '../../config/plans.js';
 
 const tenantSchema = new mongoose.Schema(
   {
@@ -14,17 +14,17 @@ const tenantSchema = new mongoose.Schema(
       unique: true,
       lowercase: true,
       trim: true,
-      match: [SUBDOMAIN_PATTERN, "Use 3 to 30 lowercase letters, numbers or hyphens, not starting or ending with a hyphen"],
+      match: [SUBDOMAIN_PATTERN, 'Use 3 to 30 lowercase letters, numbers or hyphens, not starting or ending with a hyphen'],
       validate: {
         validator: (value) => !RESERVED_SUBDOMAINS.includes(value),
-        message: "This subdomain is reserved",
+        message: 'This subdomain is reserved',
       },
     },
-    dbName: { type: String, required: true, unique: true }, // always set by the server
+    dbName: { type: String, required: true, unique: true }, // always set by the server (hook below)
 
     // platform
     status: { type: String, enum: TENANT_STATUSES, default: 'active' },
-    plan: { type: String, enum: PLANS, default: 'free' },
+    plan: { type: String, trim: true, lowercase: true, default: DEFAULT_PLAN_CODE }, // a plan code, see Plan
 
     // company details
     profile: {
@@ -46,10 +46,11 @@ const tenantSchema = new mongoose.Schema(
 
     branding: {
       logoUrl: { type: String, default: '' },
+      logoPublicId: { type: String, default: '' }, // Cloudinary's id, needed to replace or delete the logo
       primaryColor: { type: String, default: '#2563eb' },
       secondaryColor: { type: String, default: '#1e293b' },
-      logoPublicId: { type: String, default: '' },
     },
+
     features: { type: Map, of: Boolean, default: {} }, // only the flags this company changed
   },
   { timestamps: true }
@@ -57,9 +58,7 @@ const tenantSchema = new mongoose.Schema(
 
 // The database name is built from the subdomain by the server, never typed by a user
 tenantSchema.pre('validate', function () {
-  if (this.isNew && this.subdomain) {
-    this.dbName = dbNameFor(this.subdomain);
-  }
+  if (this.isNew) this.dbName = dbNameFor(this.subdomain);
 });
 
 export default mongoose.model('Tenant', tenantSchema);
