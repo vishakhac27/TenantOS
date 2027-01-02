@@ -1,0 +1,256 @@
+
+@import url("https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap");
+
+.tenant-billing {
+  width: 100%;
+  padding: 20px 0;
+  color: #12133a;
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+}
+
+.tenant-billing * {
+  box-sizing: border-box;
+}
+
+/* Subscription card */
+.billing-subscription {
+  padding: 24px;
+  background: #fff;
+  border: 1px solid #e8e6f3;
+  border-radius: 12px;
+  box-shadow: 0 1px 3px #1214400d;
+}
+
+.billing-subscription-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 15px;
+}
+
+.billing-eyebrow {
+  margin: 0 0 8px;
+  color: #6b6d8a;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 1px;
+}
+
+.billing-plan-name {
+  margin: 0;
+  color: #12133a;
+  font-size: 25px;
+  font-weight: 800;
+}
+
+.billing-description {
+  margin: 8px 0 0;
+  color: #6b6d8a;
+  font-size: 13px;
+}
+
+.billing-subscription-details {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+  margin-top: 25px;
+  padding-top: 20px;
+  border-top: 1px solid #efedf8;
+}
+
+.billing-detail-label {
+  margin: 0;
+  color: #6b6d8a;
+  font-size: 12px;
+}
+
+.billing-detail-value {
+  margin: 7px 0 0;
+  color: #12133a;
+  font-size: 19px;
+  font-weight: 800;
+}
+
+/* Status badges */
+.billing-status {
+  display: inline-block;
+  padding: 5px 11px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: capitalize;
+}
+
+.billing-status.paid,
+.billing-status.active {
+  background: #e3f8ee;
+  color: #087a4b;
+}
+
+.billing-status.open,
+.billing-status.past-due {
+  background: #fff4d9;
+  color: #96610a;
+}
+
+.billing-status.void,
+.billing-status.inactive {
+  background: #f1f0f6;
+  color: #6b6d8a;
+}
+
+/* Statistics */
+.billing-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 16px;
+  margin: 18px 0;
+}
+
+.billing-stat-card {
+  min-width: 0;
+  padding: 20px;
+  background: #fff;
+  border: 1px solid #e8e6f3;
+  border-top: 3px solid #4f32d1;
+  border-radius: 12px;
+  box-shadow: 0 1px 3px #1214400d;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.billing-stat-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 5px 15px #12144012;
+}
+
+.billing-stat-label {
+  margin: 0;
+  color: #6b6d8a;
+  font-size: 12px;
+}
+
+.billing-stat-value {
+  margin: 12px 0 0;
+  color: #12133a;
+  font-size: 27px;
+  font-weight: 800;
+  overflow-wrap: anywhere;
+}
+
+.billing-stat-value.success {
+  color: #087a4b;
+}
+
+.billing-stat-value.warning {
+  color: #b7791f;
+}
+
+.billing-stat-note {
+  margin: 5px 0 0;
+  color: #9293a8;
+  font-size: 11px;
+}
+
+/* Invoice panel */
+.billing-panel {
+  padding: 20px;
+  background: #fff;
+  border: 1px solid #e8e6f3;
+  border-radius: 12px;
+  box-shadow: 0 1px 3px #1214400d;
+}
+
+.billing-panel-heading {
+  margin-bottom: 18px;
+}
+
+.billing-panel-heading h2 {
+  margin: 0;
+  color: #12133a;
+  font-size: 16px;
+  font-weight: 800;
+}
+
+.billing-panel-heading p {
+  margin: 6px 0 0;
+  color: #6b6d8a;
+  font-size: 12px;
+}
+
+.billing-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.billing-table {
+  width: 100%;
+  min-width: 600px;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 13px;
+}
+
+.billing-table th,
+.billing-table td {
+  padding: 13px 12px;
+  border-bottom: 1px solid #efedf8;
+}
+
+.billing-table th {
+  color: #6b6d8a;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.billing-table tbody tr:hover {
+  background: #faf9ff;
+}
+
+.billing-table td {
+  color: #454563;
+}
+
+.billing-table .invoice-number {
+  color: #12133a;
+  font-weight: 600;
+}
+
+.billing-empty {
+  padding: 25px !important;
+  text-align: center;
+  color: #9293a8 !important;
+}
+
+/* Loading and error */
+.billing-message {
+  padding: 15px;
+  border-radius: 8px;
+  font-size: 13px;
+}
+
+.billing-error {
+  background: #ffe8ec;
+  color: #b4233c;
+}
+
+@media (max-width: 700px) {
+  .billing-subscription-details {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+
+  .billing-plan-name {
+    font-size: 21px;
+  }
+
+  .billing-stat-value {
+    font-size: 24px;
+  }
+
+  .billing-panel,
+  .billing-subscription {
+    padding: 16px;
+  }
+}

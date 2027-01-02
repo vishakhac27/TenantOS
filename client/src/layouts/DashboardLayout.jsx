@@ -7,8 +7,14 @@ function DashboardLayout() {
   const navigate = useNavigate();
 
   const handleLogout = () => {
+    // Clear tenant credentials
     localStorage.removeItem('tenantos_access_token');
     localStorage.removeItem('tenantos_subdomain');
+
+    // Clear Super Admin credentials
+    localStorage.removeItem('tenantos_platform_access_token');
+
+    // Clear logged-in session
     localStorage.removeItem('tenantos_session');
 
     navigate('/login', { replace: true });

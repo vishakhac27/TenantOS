@@ -37,7 +37,9 @@ function Home() {
     localStorage.getItem("tenantos_session") || "{}"
   );
 
-  const role = session.role;
+  const role = (session.role || "")
+    .toLowerCase()
+    .replace(/\s+/g, "");
 
   if (role === "superadmin") return <SuperDashboard />;
   if (role === "admin") return <Dashboard />;

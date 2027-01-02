@@ -4,3 +4,225 @@
 .pn-form { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px; margin-bottom: 12px; }
 .pn-form label { display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600; }
 .pn-form input, .pn-form select { min-width: 200px; min-height: 40px; padding: 8px 12px; border: 1px solid #e8e6f3; border-radius: 8px; font-family: inherit; }
+/* Toolbar above tables */
+.pn-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 18px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid #efedf8;
+}
+.pn-tools input,
+.pn-tools select {
+  box-sizing: border-box;
+  height: 42px;
+  padding: 0 14px;
+  border: 1px solid #e0ddf0 !important;
+  border-radius: 8px;
+  background-color: #fff;
+  color: #12133a;
+  font-family: inherit;
+  font-size: 13px;
+}
+.pn-tools input {
+  width: 280px;
+}
+.pn-tools input:focus,
+.pn-tools select:focus {
+  border-color: #4f32d1 !important;
+  outline: 3px solid #e9e4ff;
+}
+.pn-tools span {
+  margin-right: auto;
+  color: #6b6d8a;
+  font-size: 13px;
+}
+.pn-tools .pn-btn {
+  height: 42px;
+  padding: 0 18px;
+}
+
+@media (max-width: 700px) {
+  .pn-tools input {
+    width: 100%;
+  }
+}
+/* Register form */
+.pn-form.pn-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 18px;
+  margin: 0;
+}
+.pn-grid input {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  height: 42px;
+}
+.pn-actions {
+  grid-column: 1 / -1;
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  padding-top: 18px;
+  border-top: 1px solid #efedf8;
+}
+.pn-actions button {
+  height: 42px;
+  padding: 0 20px;
+}
+.pn-cancel {
+  border: 1px solid #e0ddf0;
+  border-radius: 8px;
+  background: #fff;
+  color: #6b6d8a;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.pl-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin: 8px 0 16px;
+}
+.db .pl-head h2 {
+  margin: 0;
+}
+.db p.pl-alert {
+  margin-bottom: 14px;
+  padding: 12px 16px;
+  border-radius: 8px;
+  background: #e3f8ee;
+  color: #087a4b;
+}
+.db p.pl-alert.error {
+  background: #ffe8ec;
+  color: #b4233c;
+}
+
+/* Form */
+.pl-form-card {
+  margin-bottom: 16px;
+}
+.pl-form {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 18px;
+}
+.pl-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.pl-form .wide {
+  grid-column: 1 / -1;
+}
+.pl-form input,
+.pl-form textarea {
+  width: 100%;
+  padding: 11px 12px;
+  border: 1px solid #e0ddf0;
+  border-radius: 8px;
+  font-family: inherit;
+  font-size: 13px;
+  resize: vertical;
+}
+.pl-form input:focus,
+.pl-form textarea:focus {
+  border-color: #4f32d1;
+  outline: 3px solid #e9e4ff;
+}
+.pl-form input:disabled {
+  background: #f3f2f8;
+}
+
+/* Plan cards */
+.pl-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 16px;
+}
+.db .pl-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  border-top: 4px solid #4f32d1;
+}
+.db .pl-card.off {
+  border-top-color: #c9c7d8;
+  background: #fbfbfd;
+}
+.pl-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.db .pl-top h2 {
+  margin: 0;
+  font-size: 18px;
+}
+.pl-price {
+  font-size: 28px;
+  font-weight: 800;
+}
+.pl-price span {
+  color: #6b6d8a;
+  font-size: 13px;
+  font-weight: 400;
+}
+.db .pl-card ul {
+  flex: 1;
+  margin: 0;
+}
+.db .pl-card li::before {
+  content: "✓";
+  width: auto;
+  height: auto;
+  background: none;
+  color: #4f32d1;
+  font-weight: 800;
+}
+
+/* Buttons */
+.pl-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+.pl-card .pl-actions button {
+  flex: 1;
+}
+.pl-outline {
+  padding: 10px 18px;
+  border: 1px solid #e0ddf0;
+  border-radius: 8px;
+  background: #fff;
+  color: #4f32d1;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.pl-outline.danger {
+  color: #b4233c;
+}
+
+@media (max-width: 900px) {
+  .pl-form {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 900px) {
+  .pn-form.pn-grid {
+    grid-template-columns: 1fr;
+  }
+}

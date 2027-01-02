@@ -22,6 +22,39 @@ function Login() {
     try {
       const companySubdomain = subdomain.trim().toLowerCase();
 
+      // Super Admin login when subdomain is empty
+      if (!companySubdomain) {
+        const response = await apiRequest('/platform/auth/login', {
+          method: 'POST',
+          body: JSON.stringify({
+            email: email.trim(),
+            password,
+          }),
+        });
+
+        const { accessToken, user } = response.data;
+
+        // Clear previous tenant session
+        localStorage.removeItem('tenantos_access_token');
+        localStorage.removeItem('tenantos_subdomain');
+        localStorage.removeItem('tenantos_session');
+
+        localStorage.setItem('tenantos_platform_access_token', accessToken);
+
+        localStorage.setItem(
+          'tenantos_session',
+          JSON.stringify({
+            ...user,
+            role: 'superadmin',
+            permissions: ['*'],
+          })
+        );
+
+        navigate('/dashboard', { replace: true });
+        return;
+      }
+
+      // Tenant Admin login
       const response = await apiRequest('/auth/login', {
         method: 'POST',
         headers: {
@@ -36,34 +69,26 @@ function Login() {
 
       const { accessToken, user, role } = response.data;
 
-      // Save access token
+      // Clear previous platform session
+      localStorage.removeItem('tenantos_platform_access_token');
+
+      localStorage.setItem('tenantos_access_token', accessToken);
+      localStorage.setItem('tenantos_subdomain', companySubdomain);
+
+      const roleName = (role?.name || 'Member')
+        .toLowerCase()
+        .replace(/\s+/g, '');
+
       localStorage.setItem(
-        'tenantos_access_token',
-        accessToken
+        'tenantos_session',
+        JSON.stringify({
+          ...user,
+          role: roleName,
+          permissions: role?.permissions || [],
+        })
       );
 
-      // Save company subdomain
-      localStorage.setItem(
-        'tenantos_subdomain',
-        companySubdomain
-      );
-
-      // Normalize role name
-const roleName = (role?.name || 'Member')
-  .toLowerCase()
-  .replace(/\s+/g, '');
-
-// Save logged-in user details
-localStorage.setItem(
-  'tenantos_session',
-  JSON.stringify({
-    ...user,
-    role: roleName,
-    permissions: role?.permissions || [],
-  })
-);
-
-      navigate('/dashboard');
+      navigate('/dashboard', { replace: true });
 
     } catch (err) {
       setError(err.message || 'Login failed. Please try again.');
@@ -159,9 +184,8 @@ localStorage.setItem(
                 value={subdomain}
                 onChange={(e) => setSubdomain(e.target.value)}
                 placeholder="e.g. acme"
-                required
               />
-              <small>Enter your organization's workspace address.</small>
+              <small>Leave empty for Super Admin login.</small>
             </div>
 
             {error && (

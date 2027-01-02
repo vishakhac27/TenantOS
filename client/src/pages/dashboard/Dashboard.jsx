@@ -27,9 +27,27 @@ export default function Dashboard() {
         setLoading(true);
         setError("");
 
-        const response = await apiRequest("/dashboard");
+        const response = await apiRequest("/workspace/dashboard");
 
-        setDashboard(response.data);
+        // Support both direct and nested API response structures.
+        const data = response?.data?.data || response?.data || {};
+
+        setDashboard({
+          statistics: {
+            totalRoles: Number(data.statistics?.totalRoles || 0),
+            systemRoles: Number(data.statistics?.systemRoles || 0),
+            customRoles: Number(data.statistics?.customRoles || 0),
+            totalUsers: Number(data.statistics?.totalUsers || 0),
+            activeUsers: Number(data.statistics?.activeUsers || 0),
+            disabledUsers: Number(data.statistics?.disabledUsers || 0),
+          },
+          usersByRole: Array.isArray(data.usersByRole)
+            ? data.usersByRole
+            : [],
+          recentRoles: Array.isArray(data.recentRoles)
+            ? data.recentRoles
+            : [],
+        });
       } catch (err) {
         setError(err.message || "Failed to load dashboard");
       } finally {
@@ -120,7 +138,7 @@ export default function Dashboard() {
                 style={{
                   background:
                     statistics.totalUsers > 0
-                      ? `conic-gradient(#4f32d1 0 ${activePercent}%, #f5b942 0 ${activePercent + disabledPercent}%, #eeebfa 0) `
+                      ? `conic-gradient(#4f32d1 0 ${activePercent}%, #f5b942 0 ${activePercent + disabledPercent}%, #eeebfa 0)`
                       : "#eeebfa",
                 }}
               >
@@ -138,7 +156,15 @@ export default function Dashboard() {
                   Disabled <b>{statistics.disabledUsers}</b>
                 </li>
                 <li className="o">
-                  Other <b>{Math.max(0, statistics.totalUsers - statistics.activeUsers - statistics.disabledUsers)}</b>
+                  Other{" "}
+                  <b>
+                    {Math.max(
+                      0,
+                      statistics.totalUsers -
+                        statistics.activeUsers -
+                        statistics.disabledUsers
+                    )}
+                  </b>
                 </li>
               </ul>
             </div>
@@ -171,7 +197,11 @@ export default function Dashboard() {
                         : "-"}
                     </td>
                     <td>
-                      <span className={`db-tag ${role.isSystem ? "system" : "custom"}`}>
+                      <span
+                        className={`db-tag ${
+                          role.isSystem ? "system" : "custom"
+                        }`}
+                      >
                         {role.isSystem ? "System" : "Custom"}
                       </span>
                     </td>

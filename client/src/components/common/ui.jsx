@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import "../../pages/dashboard/Dashboard.css";
 import "./Panel.css";
+import { apiRequest } from "../../services/api";
 
 export const session = () => JSON.parse(localStorage.getItem("tenantos_session")) || {};
 export const read = (key, fallback = []) => JSON.parse(localStorage.getItem(key)) ?? fallback;
@@ -87,18 +88,130 @@ export function Table({ storageKey, fields, readOnly }) {
   );
 }
 
-export function SettingsForm({ storageKey, fields }) {
+
+export function SettingsForm({
+  storageKey,
+  fields,
+  apiEndpoint,
+  apiFieldMap,
+}) {
   const [saved, setSaved] = useStored(storageKey, {});
   const [draft, setDraft] = useState(saved);
   const [done, setDone] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    if (!apiEndpoint) return;
+
+    let cancelled = false;
+
+    const fetchSettings = async () => {
+      try {
+        setLoading(true);
+        setError("");
+
+        const response = await apiRequest(apiEndpoint);
+        const data = response?.data?.branding || {};
+
+        const mapped = apiFieldMap
+          ? Object.fromEntries(
+              Object.entries(apiFieldMap).map(([formField, apiField]) => [
+                formField,
+                data[apiField] ?? "",
+              ])
+            )
+          : data;
+
+        if (!cancelled) {
+          setDraft(mapped);
+          setSaved(mapped);
+        }
+      } catch (err) {
+        if (!cancelled) {
+          setError(err.message || "Failed to load settings");
+        }
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    };
+
+    fetchSettings();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [apiEndpoint]);
+
+  const handleSave = async (e) => {
+    e.preventDefault();
+
+    try {
+      setLoading(true);
+      setError("");
+      setDone(false);
+
+      if (apiEndpoint) {
+        const payload = apiFieldMap
+          ? Object.fromEntries(
+              Object.entries(apiFieldMap).map(([formField, apiField]) => [
+                apiField,
+                draft[formField] || "",
+              ])
+            )
+          : draft;
+
+        const response = await apiRequest(apiEndpoint, {
+          method: "PUT",
+          body: JSON.stringify(payload),
+        });
+
+        const data = response?.data?.branding || {};
+
+        const mapped = apiFieldMap
+          ? Object.fromEntries(
+              Object.entries(apiFieldMap).map(([formField, apiField]) => [
+                formField,
+                data[apiField] ?? draft[formField] ?? "",
+              ])
+            )
+          : data;
+
+        setDraft(mapped);
+        setSaved(mapped);
+      } else {
+        setSaved(draft);
+      }
+
+      setDone(true);
+    } catch (err) {
+      setError(err.message || "Failed to save settings");
+    } finally {
+      setLoading(false);
+    }
+  };
 
   return (
-    <form className="db-card pn-form" onSubmit={(e) => { e.preventDefault(); setSaved(draft); setDone(true); }}>
+    <form className="db-card pn-form" onSubmit={handleSave}>
       {fields.map((f) => (
-        <Field key={f.name} field={f} value={draft[f.name]} onChange={(v) => { setDraft({ ...draft, [f.name]: v }); setDone(false); }} />
+        <Field
+          key={f.name}
+          field={f}
+          value={draft[f.name]}
+          onChange={(v) => {
+            setDraft({ ...draft, [f.name]: v });
+            setDone(false);
+          }}
+        />
       ))}
-      <button className="pn-btn">Save changes</button>
+
+      <button className="pn-btn" disabled={loading}>
+        {loading ? "Saving..." : "Save changes"}
+      </button>
+
+      {error && <span role="alert">{error}</span>}
       {done && <span role="status">Saved</span>}
     </form>
   );
 }
+

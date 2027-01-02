@@ -37,6 +37,7 @@ export default function Sidebar({ onLogout }) {
   );
 
   const role = (user.role || "").toLowerCase().replace(/\s+/g, "");
+  const currentMenu = menus[role] || [];
 
   return (
     <aside className="dashboard-sidebar">
@@ -45,16 +46,23 @@ export default function Sidebar({ onLogout }) {
         TenantOS
       </div>
 
-      <p className="sidebar-section-title">MAIN MENU</p>
+    <p className="sidebar-section-title">
+  {role === "superadmin"
+    ? "SUPER ADMIN MENU"
+    : role === "admin"
+    ? "ADMIN MENU"
+    : "MEMBER MENU"}
+</p>
 
       <nav className="sidebar-nav">
-        {(menus[role] || []).map((item) => {
+        {currentMenu.map((item) => {
           const [icon, label, to] = item.split(":");
 
           return (
             <NavLink
               key={to}
               to={to}
+              end={to === "/dashboard"}
               className="sidebar-link"
             >
               <span>{icon}</span>
