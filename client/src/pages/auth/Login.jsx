@@ -2,10 +2,12 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { apiRequest } from '../../services/api';
+import { useBranding } from '../../contexts/brandingContext';
 import './Login.css';
 
 function Login() {
   const navigate = useNavigate();
+  const { refreshBranding, updateBranding } = useBranding();
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -34,12 +36,18 @@ function Login() {
 
         const { accessToken, user } = response.data;
 
-        // Clear previous tenant session
         localStorage.removeItem('tenantos_access_token');
         localStorage.removeItem('tenantos_subdomain');
         localStorage.removeItem('tenantos_session');
 
         localStorage.setItem('tenantos_platform_access_token', accessToken);
+
+        updateBranding({
+          companyName: '',
+          logoUrl: '',
+          primaryColor: '#2563eb',
+          secondaryColor: '#1e293b',
+        });
 
         localStorage.setItem(
           'tenantos_session',
@@ -69,7 +77,6 @@ function Login() {
 
       const { accessToken, user, role } = response.data;
 
-      // Clear previous platform session
       localStorage.removeItem('tenantos_platform_access_token');
 
       localStorage.setItem('tenantos_access_token', accessToken);
@@ -87,6 +94,8 @@ function Login() {
           permissions: role?.permissions || [],
         })
       );
+
+      await refreshBranding();
 
       navigate('/dashboard', { replace: true });
 

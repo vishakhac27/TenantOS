@@ -94,6 +94,7 @@ export function SettingsForm({
   fields,
   apiEndpoint,
   apiFieldMap,
+  onSaved,
 }) {
   const [saved, setSaved] = useStored(storageKey, {});
   const [draft, setDraft] = useState(saved);
@@ -179,6 +180,7 @@ export function SettingsForm({
 
         setDraft(mapped);
         setSaved(mapped);
+        onSaved?.(data);
       } else {
         setSaved(draft);
       }

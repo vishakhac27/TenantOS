@@ -1,5 +1,6 @@
 
 import { NavLink } from "react-router-dom";
+import { useBranding } from "../../src/contexts/brandingContext";
 import "./Sidebar.css";
 
 const menus = {
@@ -32,6 +33,8 @@ const menus = {
 };
 
 export default function Sidebar({ onLogout }) {
+  const { branding } = useBranding();
+
   const user = JSON.parse(
     localStorage.getItem("tenantos_session") || "{}"
   );
@@ -39,20 +42,40 @@ export default function Sidebar({ onLogout }) {
   const role = (user.role || "").toLowerCase().replace(/\s+/g, "");
   const currentMenu = menus[role] || [];
 
+  // Super Admin always sees TenantOS branding
+  const isSuperAdmin = role === "superadmin";
+
+  const companyName = isSuperAdmin
+    ? "TenantOS"
+    : branding.companyName || "TenantOS";
+
+  const logoUrl = isSuperAdmin ? "" : branding.logoUrl;
+
   return (
     <aside className="dashboard-sidebar">
       <div className="sidebar-brand">
-        <div className="sidebar-logo">T</div>
-        TenantOS
+        {logoUrl ? (
+          <img
+            src={logoUrl}
+            alt={`${companyName} logo`}
+            className="sidebar-logo"
+          />
+        ) : (
+          <div className="sidebar-logo">
+            {companyName.charAt(0).toUpperCase()}
+          </div>
+        )}
+
+        {companyName}
       </div>
 
-    <p className="sidebar-section-title">
-  {role === "superadmin"
-    ? "SUPER ADMIN MENU"
-    : role === "admin"
-    ? "ADMIN MENU"
-    : "MEMBER MENU"}
-</p>
+      <p className="sidebar-section-title">
+        {role === "superadmin"
+          ? "SUPER ADMIN MENU"
+          : role === "admin"
+          ? "ADMIN MENU"
+          : "MEMBER MENU"}
+      </p>
 
       <nav className="sidebar-nav">
         {currentMenu.map((item) => {

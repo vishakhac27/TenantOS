@@ -21,15 +21,23 @@ export async function getBrandingService(tenantId) {
 
 // Update tenant branding
 export async function updateBrandingService(tenantId, data) {
+  const updates = {};
+
+  if (data.logoUrl !== undefined) {
+    updates['branding.logoUrl'] = data.logoUrl;
+  }
+
+  if (data.primaryColor !== undefined) {
+    updates['branding.primaryColor'] = data.primaryColor;
+  }
+
+  if (data.secondaryColor !== undefined) {
+    updates['branding.secondaryColor'] = data.secondaryColor;
+  }
+
   const tenant = await Tenant.findByIdAndUpdate(
     tenantId,
-    {
-      $set: {
-        'branding.logoUrl': data.logoUrl,
-        'branding.primaryColor': data.primaryColor,
-        'branding.secondaryColor': data.secondaryColor,
-      },
-    },
+    { $set: updates },
     {
       new: true,
       runValidators: true,
@@ -42,8 +50,8 @@ export async function updateBrandingService(tenantId, data) {
 
   return {
     companyName: tenant.name,
-    logoUrl: tenant.branding.logoUrl,
-    primaryColor: tenant.branding.primaryColor,
-    secondaryColor: tenant.branding.secondaryColor,
+    logoUrl: tenant.branding?.logoUrl || '',
+    primaryColor: tenant.branding?.primaryColor || '#2563eb',
+    secondaryColor: tenant.branding?.secondaryColor || '#1e293b',
   };
 }

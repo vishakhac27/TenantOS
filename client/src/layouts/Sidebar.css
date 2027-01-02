@@ -49,6 +49,7 @@
     font-size: 23px;
     font-weight: 800;
     box-shadow: 0 8px 20px #7c5cff66;
+    object-fit: cover;
 }
 
 /* Section Heading */
